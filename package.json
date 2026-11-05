@@ -12,7 +12,8 @@
     "corpus:build": "tsx scripts/build-corpus.ts",
     "corpus:ingest": "tsx scripts/ingest.ts",
     "build": "vite build",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "vite build && wrangler deploy",
+    "eval": "tsx eval/run.ts"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
