@@ -11,7 +11,8 @@ export async function api<T>(path: string, role: Role, body?: unknown): Promise<
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("Could not reach the server. Check your connection and try again.");
+    // When a login session expires, the redirect to the login page shows up here as a failed request.
+    throw new ApiError("Could not reach the server. Check your connection, or reload the page to sign in again.");
   }
   const data = (await res.json().catch(() => null)) as { error?: string } | null;
   if (!res.ok) throw new ApiError(data?.error ?? `The request failed (${res.status}).`);
