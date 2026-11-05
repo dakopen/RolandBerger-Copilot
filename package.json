@@ -1,0 +1,46 @@
+{
+  "name": "sales-service-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Sales & Service Copilot prototype: grounded answers, drafting and a human-approved agentic workflow on Cloudflare Workers.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "corpus:fetch": "./scripts/fetch-corpus.sh",
+    "corpus:build": "tsx scripts/build-corpus.ts"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ]
+  },
+  "dependencies": {
+    "@langchain/anthropic": "^1.6.0",
+    "@langchain/cloudflare": "^1.1.0",
+    "@langchain/core": "^1.3.5",
+    "@langchain/langgraph": "^1.7.0",
+    "@langchain/langgraph-checkpoint": "^1.2.2",
+    "@langchain/openai": "^1.8.0",
+    "hono": "^4.13.16",
+    "jose": "^6.2.15",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261104.1",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.158.0"
+  }
+}
