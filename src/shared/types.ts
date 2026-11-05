@@ -49,25 +49,6 @@ export interface AnswerResponse {
   latencyMs: number;
 }
 
-export type DraftType = "service_reply" | "sales_proposal";
-
-export interface DraftResponse {
-  traceId: string;
-  status: "drafted" | "abstained";
-  subject: string;
-  /** Includes [S1] markers for the reviewer. */
-  body: string;
-  /** Same text with markers removed, ready for a customer. */
-  customerCopy: string;
-  reviewNotes: string[];
-  missingInformation: string[];
-  useRestriction: boolean;
-  citations: Citation[];
-  unverifiedFigures: string[];
-  searchMode: "hybrid" | "keyword_only";
-  latencyMs: number;
-}
-
 export type StepKind = "llm" | "rule" | "search" | "human" | "action";
 
 export interface WorkflowStep {
@@ -115,29 +96,6 @@ export interface CaseResponse {
   nextStep: string | null;
   approval: ApprovalPacket | null;
   outcome: { result: string; finalReply?: string; edited?: boolean; reason?: string } | null;
-}
-
-export interface TelemetryEvent {
-  event_id: string;
-  trace_id: string;
-  ts: string;
-  kind: string;
-  user_hash: string | null;
-  role: string | null;
-  provider: string | null;
-  model: string | null;
-  effort: string | null;
-  prompt_version: string | null;
-  prompt_redacted: string | null;
-  response_redacted: string | null;
-  retrieved_sources: string | null;
-  outcome: string | null;
-  latency_ms: number | null;
-  input_tokens: number | null;
-  output_tokens: number | null;
-  est_cost_usd: number | null;
-  error_code: string | null;
-  redactions: number;
 }
 
 export const NODE_LABELS: Record<string, string> = {

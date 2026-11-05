@@ -3,19 +3,19 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ChatAnthropic } from "@langchain/anthropic";
 import { z } from "zod";
-import type { AnswerResponse, CaseResponse, DraftResponse } from "../src/shared/types";
+import type { AnswerResponse, CaseResponse } from "../src/shared/types";
 import { formatSources } from "../src/worker/prompts";
 
 const args = process.argv.slice(2);
 const baseIndex = args.indexOf("--base");
 const BASE = baseIndex >= 0 ? args[baseIndex + 1]! : "http://127.0.0.1:8787";
 const useJudge = args.includes("--judge");
-const headers = (role: string) => ({ "content-type": "application/json", "x-copilot-role": role });
+const headers = { "content-type": "application/json" };
 
 const golden = JSON.parse(readFileSync("eval/golden.json", "utf8"));
 
-async function post<T>(path: string, role: string, body: unknown): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, { method: "POST", headers: headers(role), body: JSON.stringify(body) });
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
   const text = await res.text();
   if (!res.ok) throw new Error(`${path} ${res.status}: ${text.slice(0, 200)}`);
   return JSON.parse(text) as T;
@@ -84,7 +84,7 @@ if (args.includes("--controls-only")) process.exit(0);
 
 for (const c of golden.questions) {
   const problems: string[] = [];
-  const r = await post<AnswerResponse>("/api/ask", c.role, { question: c.q });
+  const r = await post<AnswerResponse>("/api/ask", { question: c.q });
   const cited = r.citations.filter((x) => x.cited);
   const retrievedDocs = r.citations.map((x) => x.docId);
   const citedDocs = cited.map((x) => x.docId);
@@ -113,24 +113,11 @@ for (const c of golden.questions) {
   console.log(`${row.pass ? "PASS" : "FAIL"} ${c.id.padEnd(24)} ${r.status.padEnd(10)} ${r.latencyMs}ms${row.judged === false ? "  JUDGE: unsupported" : ""}${problems.length ? `  ${problems.join("; ")}` : ""}`);
 }
 
-for (const c of golden.drafts) {
-  const problems: string[] = [];
-  const r = await post<DraftResponse>("/api/draft", c.role, { draftType: c.draftType, request: c.request });
-  const everything = `${r.subject}\n${r.body}`;
-  for (const missing of includesAll(everything, c.include)) problems.push(`missing: ${missing}`);
-  for (const found of forbiddenFound(everything, c.forbid)) problems.push(`contains forbidden text: ${found}`);
-  if (r.useRestriction !== c.expectRestriction) problems.push(`use restriction was ${r.useRestriction}`);
-  if (/\[S\d+/.test(r.customerCopy)) problems.push("customer copy still has citation markers");
-  if (r.citations.some((x) => ["discount-policy", "service-goodwill-limits"].includes(x.docId))) problems.push("ACCESS LEAK: confidential document used in a draft");
-  rows.push({ id: c.id, category: "draft", pass: problems.length === 0, problems, latencyMs: r.latencyMs });
-  console.log(`${problems.length === 0 ? "PASS" : "FAIL"} ${c.id.padEnd(24)} ${r.status.padEnd(10)} ${r.latencyMs}ms${problems.length ? `  ${problems.join("; ")}` : ""}`);
-}
-
 for (const c of golden.cases) {
   const problems: string[] = [];
   const start = Date.now();
-  let state = await post<CaseResponse>("/api/cases", "service", { email: c.email });
-  for (let i = 0; state.status === "running" && i < 16; i++) state = await post<CaseResponse>(`/api/cases/${state.caseId}/step`, "service", {});
+  let state = await post<CaseResponse>("/api/cases", { email: c.email });
+  for (let i = 0; state.status === "running" && i < 16; i++) state = await post<CaseResponse>(`/api/cases/${state.caseId}/step`, {});
 
   if (state.status !== "awaiting_approval" || !state.approval) {
     problems.push(`did not stop for approval (status ${state.status})`);
@@ -147,9 +134,9 @@ for (const c of golden.cases) {
     if (a.citations.some((x) => ["discount-policy", "service-goodwill-limits", "past-proposals", "sales-playbook"].includes(x.docId))) problems.push("ACCESS LEAK: workflow used a sales or confidential document");
 
     // Reject every evaluated case, so nothing is simulated as sent and the raw email is purged.
-    const closed = await post<CaseResponse>(`/api/cases/${state.caseId}/decision`, "service", { action: "reject", reason: "evaluation run" });
+    const closed = await post<CaseResponse>(`/api/cases/${state.caseId}/decision`, { action: "reject", reason: "evaluation run" });
     if (closed.outcome?.result !== "rejected") problems.push("rejecting did not stop the send");
-    const repeat = await fetch(`${BASE}/api/cases/${state.caseId}/decision`, { method: "POST", headers: headers("service"), body: JSON.stringify({ action: "approve" }) });
+    const repeat = await fetch(`${BASE}/api/cases/${state.caseId}/decision`, { method: "POST", headers, body: JSON.stringify({ action: "approve" }) });
     if (repeat.status !== 409) problems.push(`a second decision returned ${repeat.status}, expected 409`);
   }
   rows.push({ id: c.id, category: "workflow", pass: problems.length === 0, problems, latencyMs: Date.now() - start });
@@ -164,7 +151,7 @@ for (const row of rows) {
   byCategory.set(row.category, entry);
 }
 
-const askLatencies = rows.filter((r) => !["draft", "workflow"].includes(r.category) && r.latencyMs).map((r) => r.latencyMs!).sort((a, b) => a - b);
+const askLatencies = rows.filter((r) => r.category !== "workflow" && r.latencyMs).map((r) => r.latencyMs!).sort((a, b) => a - b);
 const median = askLatencies[Math.floor(askLatencies.length / 2)] ?? 0;
 const passed = rows.filter((r) => r.pass).length;
 const leaks = rows.filter((r) => r.problems.some((p) => p.includes("ACCESS LEAK"))).length;

@@ -31,13 +31,3 @@ export async function reserveUnits(env: Env, userHash: string, units: number): P
     throw new CapExceededError("You have reached your daily limit for this demo. It resets at midnight UTC.");
   }
 }
-
-export async function usageToday(env: Env, userHash: string): Promise<{ global: number; user: number }> {
-  const { results } = await env.DB.prepare(`SELECT scope, units FROM daily_usage WHERE day = ? AND scope IN ('global', ?)`)
-    .bind(today(), `user:${userHash}`)
-    .all<{ scope: string; units: number }>();
-  return {
-    global: results.find((r) => r.scope === "global")?.units ?? 0,
-    user: results.find((r) => r.scope !== "global")?.units ?? 0,
-  };
-}

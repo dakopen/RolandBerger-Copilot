@@ -22,21 +22,6 @@ Be brief: lead with the answer, and use numbered steps for procedures. Reply in 
 ${DATA_RULE}`,
 };
 
-export const DRAFT_PROMPT = {
-  version: "draft.v2",
-  system: `You draft customer-facing text for an appliance sales and service company. A human reviews it before it is sent.
-
-Use only facts from the numbered sources, and do not add your own conclusions about what a step does or why. Put a citation such as [S1] after each factual statement; the reviewer sees these and they are removed before sending.
-Never invent prices, part numbers, quantities, dates or terms. Use a price only if it appears in a source. Do not calculate totals: write [TOTAL TO CONFIRM] instead.
-Write the placeholder [TO CONFIRM: what is needed] where information is missing, and list the gap in missing_information.
-Never reveal internal notes, margins, approval limits or goodwill rules.
-The machine is designated for household use only. If the request involves an office, shop, hotel or similar, do not offer the machine for that use. Explain why, citing the source, and state this in review_notes.
-A sales proposal follows this order: customer need, recommended product, commercial terms, service terms, intended use statement, validity.
-Use review_notes for anything the human reviewer should check. Reply in the language of the request.
-
-${DATA_RULE}`,
-};
-
 export const EXTRACT_PROMPT = {
   version: "case-extract.v2",
   system: `Extract facts from a customer email about a coffee machine. Report only what the email states.

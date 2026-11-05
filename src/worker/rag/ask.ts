@@ -35,16 +35,27 @@ export function sourceSummary(chunks: RetrievedChunk[]) {
   return chunks.map((c) => ({ chunkId: c.chunkId, docId: c.docId, score: c.score, vectorScore: c.vectorScore, keywordRank: c.keywordRank }));
 }
 
+/** The helpdesk is used by the service team, so everything here runs as that role. */
+export const ROLE: Role = "service";
+
+/** Passages worth showing next to a ticket. Search only: no model call is made. */
+export async function suggestPassages(env: Env, text: string): Promise<{ passages: RetrievedChunk[]; searchMode: "hybrid" | "keyword_only" }> {
+  const retriever = new HybridRetriever({ env, role: ROLE, k: 5 });
+  const found = await retriever.search(text);
+  // In hybrid mode a passage needs some real similarity. In keyword-only mode a keyword hit is all there is.
+  const relevant = found.filter((c) => (c.vectorScore ?? 0) >= MIN_VECTOR_SCORE || (retriever.searchMode === "keyword_only" && c.keywordRank !== null));
+  return { passages: relevant.slice(0, 4), searchMode: retriever.searchMode };
+}
+
 export async function answerQuestion(input: {
   env: Env;
   traceId: string;
   userHash: string;
-  role: Role;
   question: string;
 }): Promise<AnswerResponse> {
-  const { env, traceId, userHash, role, question } = input;
+  const { env, traceId, userHash, question } = input;
   const start = Date.now();
-  const retriever = new HybridRetriever({ env, role, k: 6 });
+  const retriever = new HybridRetriever({ env, role: ROLE, k: 6 });
   const found = await retriever.search(question);
   // The household-only rule must not depend on search ranking when someone asks about an office or a hotel.
   const pinned = mentionsNonHouseholdUse(question) ? await retriever.pinByPhrase("household appliance only") : [];
@@ -56,7 +67,7 @@ export async function answerQuestion(input: {
       traceId,
       kind: "answer",
       userHash,
-      role,
+      role: ROLE,
       promptVersion: ANSWER_PROMPT.version,
       prompt: question,
       response: response.answer,
@@ -68,7 +79,7 @@ export async function answerQuestion(input: {
   };
 
   const emptyGrounding = { sentences: 0, citedSentences: 0, invalidCitations: [], unverifiedFigures: [] };
-  const ABSTAIN_TEXT = "I could not find this in the documents available to your role, so I won't guess.";
+  const ABSTAIN_TEXT = "I could not find this in the knowledge base, so I won't guess.";
 
   const offTopic =
     chunks.length === 0 ||
@@ -78,7 +89,7 @@ export async function answerQuestion(input: {
   }
 
   const { text } = await runText(
-    { env, traceId, userHash, role },
+    { env, traceId, userHash, role: ROLE },
     {
       route: "answer",
       promptVersion: ANSWER_PROMPT.version,
