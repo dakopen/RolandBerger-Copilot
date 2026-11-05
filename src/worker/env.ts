@@ -11,7 +11,7 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   OPENAI_API_KEY?: string;
 
-  /** "access" verifies the Cloudflare Access token. "dev" is honoured only with a local .dev.vars file. */
+  /** "access" verifies the Cloudflare Access token. "dev" skips login, for local use and the temporary demo Worker only. */
   AUTH_MODE: string;
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;

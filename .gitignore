@@ -21,3 +21,6 @@ corpus/public/raw/
 
 # Built corpus contains manufacturer text
 corpus/build/
+
+# Temporary demo Worker config
+wrangler.temp.jsonc
