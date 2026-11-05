@@ -8,10 +8,12 @@ const PATTERNS: { name: string; re: RegExp }[] = [
   { name: "IBAN", re: /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b/g },
   { name: "CARD", re: /\b(?:\d[ -]?){13,19}\b/g },
   { name: "PHONE", re: /(?<![\w.])(?:\+|00)\d[\d\s()./-]{6,}\d(?![\w.])|(?<![\w.])0\d{2,4}[\s/-]\d[\d\s/-]{4,}\d(?![\w.])/g },
-  // Names following a greeting, a sign-off or an introduction.
+  // Names following a greeting, a sign-off or an introduction. Matching is case-sensitive so that the name
+  // must be capitalised, so lead words list both cases. The separator also accepts a literal "\\n" because
+  // structured model output is logged as JSON, where line breaks are escaped.
   {
     name: "NAME",
-    re: /(?<=\b(?:Dear|Hi|Hello|Regards,?|Thanks,?|Sincerely,?|Cheers,?|My name is|I am called|Grüße,?|Gruß,?|Sehr geehrter? (?:Herr|Frau)|Hallo|Ich heiße|Mein Name ist)[ \t\n]+)(?:(?:Mr|Mrs|Ms|Dr|Herr|Frau)\.?[ \t]+)?\p{Lu}[\p{L}'-]+(?:[ \t]+\p{Lu}[\p{L}'-]+)?/gu,
+    re: /(?<=\b(?:[Dd]ear|[Hh]i|[Hh]ello|[Rr]egards,?|[Tt]hanks,?|[Tt]hank you,?|[Ss]incerely,?|[Cc]heers,?|[Bb]est,|[Mm]y name is|[Ii] am called|[Gg]rüße,?|[Gg]rüßen,?|[Gg]ruß,?|[Ss]ehr geehrter? (?:Herr|Frau)|[Hh]allo|[Ii]ch heiße|[Mm]ein Name ist)(?:[ \t\n]|\\n)+)(?:(?:Mr|Mrs|Ms|Dr|Herr|Frau)\.?[ \t]+)?\p{Lu}[\p{L}'-]+(?:[ \t]+\p{Lu}[\p{L}'-]+)?/gu,
   },
   // Street addresses in common European forms.
   {

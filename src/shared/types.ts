@@ -139,3 +139,16 @@ export interface TelemetryEvent {
   error_code: string | null;
   redactions: number;
 }
+
+export const NODE_LABELS: Record<string, string> = {
+  parse_email: "Read the customer email",
+  safety_screen: "Screen for safety issues",
+  check_warranty: "Check warranty",
+  search_evidence: "Search manuals and past tickets",
+  assess_evidence: "Assess the evidence",
+  decide_action: "Recommend a resolution",
+  draft_reply: "Draft the reply",
+  verify_draft: "Verify the draft",
+  human_approval: "Human approval",
+  execute_action: "Send and close the case",
+};

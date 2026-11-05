@@ -31,13 +31,22 @@ export function removeInvalidCitations(text: string, invalid: readonly string[])
   });
 }
 
-/** Splits into statements worth citing, ignoring short fragments and lead-ins such as "Steps:". */
+const ABSENCE_STATEMENT = /\b(?:sources?|documents?|manual)\b.*\b(?:don't|do not|doesn't|does not|not)\b/i;
+
+/**
+ * Splits text into statements worth citing. A list item counts as one statement, because the model cites
+ * at the end of a step. Paragraphs split into sentences. Lead-ins, headings and statements that something
+ * is absent from the sources have nothing to cite, so they are skipped.
+ */
 function statements(text: string): string[] {
   return text
     .split("\n")
-    .flatMap((line) => line.split(/(?<=[.!?])\s+(?=[\p{Lu}\d])/u))
+    .flatMap((line) => (/^\s*(?:[-*•]|\d+[.)])\s/.test(line) ? [line] : line.split(/(?<=[.!?])\s+(?=[\p{Lu}\d])/u)))
     .map((s) => s.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim())
-    .filter((s) => stripCitations(s).length >= 25 && !stripCitations(s).endsWith(":"));
+    .filter((s) => {
+      const plain = stripCitations(s).replace(/\*\*/g, "");
+      return plain.length >= 25 && !plain.endsWith(":") && !ABSENCE_STATEMENT.test(plain);
+    });
 }
 
 export function citationCoverage(text: string): { sentences: number; citedSentences: number } {

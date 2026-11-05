@@ -32,6 +32,12 @@ describe("citations", () => {
     const text = "Steps to follow:\n1. Empty the drip tray before you start [S1].\n2. Fill the tank with fresh water each time.";
     expect(citationCoverage(text)).toEqual({ sentences: 2, citedSentences: 1 });
   });
+  it("treats a list item as one statement when the citation ends the item", () => {
+    expect(citationCoverage("1. Remove the water tank. Empty it fully before you continue [S1].")).toEqual({ sentences: 1, citedSentences: 1 });
+  });
+  it("does not expect a citation on a statement that something is absent", () => {
+    expect(citationCoverage("The sources don't say how many settings there are.")).toEqual({ sentences: 0, citedSentences: 0 });
+  });
 });
 
 describe("findUnverifiedFigures", () => {
@@ -58,6 +64,17 @@ describe("redact", () => {
   });
   it("removes names after greetings and sign-offs", () => {
     expect(redact("Dear Anna Schmidt,\nIt broke.\nRegards,\nTom Weber").text).toBe("Dear [NAME],\nIt broke.\nRegards,\n[NAME]");
+  });
+  it("removes names after lowercase sign-offs", () => {
+    expect(redact("Kind regards,\nAnna Example").text).toBe("Kind regards,\n[NAME]");
+    expect(redact("Best regards,\nTom").text).toBe("Best regards,\n[NAME]");
+  });
+  it("removes names after German sign-offs", () => {
+    expect(redact("Mit freundlichen Grüßen\nMax Beispiel").text).toBe("Mit freundlichen Grüßen\n[NAME]");
+    expect(redact("Sehr geehrter Herr Beispiel,").text).toBe("Sehr geehrter Herr [NAME],");
+  });
+  it("removes names in logged JSON, where line breaks are escaped", () => {
+    expect(redact(JSON.stringify({ body: "Kind regards,\nAnna Example" })).text).toBe('{"body":"Kind regards,\\n[NAME]"}');
   });
   it("removes street addresses", () => {
     expect(redact("I live at Hauptstraße 12, 80331 München").text).toBe("I live at [ADDRESS], [POSTCODE_CITY]");
@@ -138,5 +155,49 @@ describe("other rules", () => {
   it("flags internal details", () => {
     expect(findPolicyViolations("We can do EUR 272 as a price floor.", "covered").length).toBeGreaterThan(0);
     expect(findPolicyViolations("A goodwill repair is possible.", "covered").length).toBeGreaterThan(0);
+  });
+});
+
+describe("retrieval ranking", () => {
+  it("quotes terms so input cannot act as search syntax", async () => {
+    const { buildFtsQuery } = await import("../src/worker/retrieval/ranking");
+    expect(buildFtsQuery('How do I descale the ECAM22.110.B? OR "x" NEAR(y)')).toBe('"descale" OR "ecam22.110.b" OR "near"');
+    expect(buildFtsQuery("how is it")).toBeNull();
+  });
+  it("ranks a result found by both searches first", async () => {
+    const { fuseRanks } = await import("../src/worker/retrieval/ranking");
+    const fused = fuseRanks(["a", "b", "c"], ["c", "d"]);
+    expect(fused[0]!.id).toBe("c");
+    expect(fused.map((f) => f.id).sort()).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("expandAroundHit", () => {
+  const sibling = (i: number, text: string, page = i) => ({ chunkId: `doc#${i}`, text, page, pageEnd: page });
+
+  it("recovers earlier steps when the hit is late in a procedure", async () => {
+    const { expandAroundHit } = await import("../src/worker/retrieval/ranking");
+    const merged = expandAroundHit("doc#2", [sibling(1, "step 1\nstep 2"), sibling(2, "step 3\nstep 4"), sibling(3, "step 5")], 1000);
+    expect(merged.text).toBe("step 1\nstep 2\nstep 3\nstep 4\nstep 5");
+    expect(merged).toMatchObject({ chunkId: "doc#2", page: 1, pageEnd: 3 });
+  });
+
+  it("removes lines repeated by chunk overlap", async () => {
+    const { expandAroundHit } = await import("../src/worker/retrieval/ranking");
+    const merged = expandAroundHit("doc#1", [sibling(1, "a\nb\nc"), sibling(2, "b\nc\nd")], 1000);
+    expect(merged.text).toBe("a\nb\nc\nd");
+  });
+
+  it("stays within the size limit and always keeps the hit", async () => {
+    const { expandAroundHit } = await import("../src/worker/retrieval/ranking");
+    const merged = expandAroundHit("doc#2", [sibling(1, "x".repeat(50)), sibling(2, "hit"), sibling(3, "y".repeat(50))], 60);
+    expect(merged.text).toContain("hit");
+    expect(merged.text.length).toBeLessThanOrEqual(60);
+  });
+
+  it("sorts numerically, so chunk 10 follows chunk 9", async () => {
+    const { expandAroundHit } = await import("../src/worker/retrieval/ranking");
+    const merged = expandAroundHit("doc#9", [sibling(10, "ten"), sibling(9, "nine")], 1000);
+    expect(merged.text).toBe("nine\nten");
   });
 });

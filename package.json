@@ -5,11 +5,14 @@
   "type": "module",
   "description": "AI Sales & Service Copilot prototype: grounded answers, drafting and a human-approved agentic workflow on Cloudflare Workers.",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "vite build && wrangler dev",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "corpus:fetch": "./scripts/fetch-corpus.sh",
-    "corpus:build": "tsx scripts/build-corpus.ts"
+    "corpus:build": "tsx scripts/build-corpus.ts",
+    "corpus:ingest": "tsx scripts/ingest.ts",
+    "build": "vite build",
+    "deploy": "vite build && wrangler deploy"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
