@@ -7,6 +7,7 @@ import {
   findPolicyViolations,
   looksLikeInjection,
   modelInScope,
+  pointsToManualInsteadOfSteps,
   screenSafety,
 } from "../../shared/rules";
 import {
@@ -318,6 +319,9 @@ export function buildCaseGraph(ctx: LlmContext) {
       if (state.path !== "safety_escalation") {
         const coverage = citationCoverage(state.body);
         if (coverage.citedSentences === 0) flags.push({ level: "warning", message: "The draft has no citations, so its facts cannot be traced." });
+      }
+      if (pointsToManualInsteadOfSteps(stripCitations(state.body))) {
+        flags.push({ level: "warning", message: "The draft refers the customer to a manual section instead of giving the steps. Check that it is enough to act on." });
       }
       if (state.injectionSuspected) {
         flags.push({ level: "warning", message: "The customer email contains text that looks like instructions to the AI. Check that the draft has not followed them." });

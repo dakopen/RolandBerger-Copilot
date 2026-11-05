@@ -13,6 +13,7 @@ import {
   looksLikeInjection,
   mentionsNonHouseholdUse,
   modelInScope,
+  pointsToManualInsteadOfSteps,
   screenSafety,
 } from "../src/shared/rules";
 
@@ -129,6 +130,19 @@ describe("checkWarranty", () => {
   });
   it("sends a dropped part to review", () => {
     expect(checkWarranty({ ...base, emailText: "I dropped the infuser", purchaseMonthsAgo: 2 }).status).toBe("review");
+  });
+});
+
+describe("pointsToManualInsteadOfSteps", () => {
+  it("flags a reply that only refers to a section", () => {
+    expect(pointsToManualInsteadOfSteps("Please follow:\n1. Open section 14 and run the cycle.\n2. Use De'Longhi descaler.")).toBe(true);
+  });
+  it("accepts a reply that gives the steps in full", () => {
+    const steps = Array.from({ length: 8 }, (_, i) => `${i + 1}. Do step ${i + 1}.`).join("\n");
+    expect(pointsToManualInsteadOfSteps(`As in section 14:\n${steps}`)).toBe(false);
+  });
+  it("accepts a short reply with no section reference", () => {
+    expect(pointsToManualInsteadOfSteps("1. Turn the dial one click clockwise.\n2. Make two coffees.")).toBe(false);
   });
 });
 

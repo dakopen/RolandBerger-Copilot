@@ -136,6 +136,13 @@ export function findPolicyViolations(body: string, warrantyStatus: WarrantyResul
   return issues;
 }
 
+/** The model occasionally refers the customer to a manual section instead of giving the steps. */
+export function pointsToManualInsteadOfSteps(body: string): boolean {
+  const refersToSection = /\b(?:section|abschnitt|kapitel|sezione)\s+\d+/i.test(body);
+  const stepCount = (body.match(/^\s*\d+[.)]\s/gm) ?? []).length;
+  return refersToSection && stepCount < 6;
+}
+
 export const SAFETY_HOLDING_REPLY: Record<"en" | "de", { subject: string; body: string }> = {
   en: {
     subject: "Please stop using your coffee machine",
