@@ -117,7 +117,9 @@ details summary { font-size: 12px; color: var(--muted); cursor: pointer; }
 .cite { display: inline-block; font-size: 10px; font-weight: 700; line-height: 1; background: var(--ink); color: #fff; border-radius: 3px; padding: 2px 4px; margin: 0 1px; vertical-align: 2px; }
 .sources { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
 .ask { flex: none; border-top: 1px solid var(--line); background: #fff; padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
-.ask-row { display: flex; gap: 8px; }
+.ask-row { display: flex; align-items: stretch; gap: 8px; }
+.ask-row input { min-width: 0; text-overflow: ellipsis; }
+.ask-row .btn.icon { height: auto; width: 42px; }
 .chips { display: flex; flex-direction: column; gap: 4px; }
 .chips button { text-align: left; font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 10px; cursor: pointer; }
 .chips button:hover:not(:disabled) { border-color: var(--ink); }

@@ -204,7 +204,7 @@ export function Knowledge(props: {
           </div>
         )}
         <div className="ask-row">
-          <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask the AI anything about products or policies…" maxLength={1000} />
+          <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask about a product or policy…" maxLength={1000} />
           <button className="btn primary icon" disabled={asking || question.trim().length < 3} aria-label="Ask">
             {asking ? <Loader2 size={15} className="spin" /> : <ArrowUp size={15} />}
           </button>
