@@ -1,8 +1,10 @@
-import { ArrowUp, BookOpen, FileText, Loader2, Quote } from "lucide-react";
+import { ArrowUp, BookOpen, FileText, Library as LibraryIcon, Loader2, Lock, Quote, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import { stripCitations } from "../shared/grounding";
-import type { AnswerResponse, RetrievedChunk } from "../shared/types";
+import type { AnswerResponse, DocumentListResponse, DocumentSummary, RetrievedChunk } from "../shared/types";
+import { api, messageOf } from "./api";
+import { PRODUCT_LINE_ORDER, VISIBILITY_LABEL, docTypeLabel } from "./labels";
 import { Highlight, bestExcerpt, keyTerms } from "./text";
 import { EXAMPLE_QUESTIONS } from "./tickets";
 
@@ -19,7 +21,9 @@ export interface Kb {
   answers: QA[];
 }
 
-function Passage({ chunk, terms }: { chunk: RetrievedChunk; terms: string[] }) {
+export type OpenDocument = (docId: string, section?: string) => void;
+
+function Passage({ chunk, terms, onOpen }: { chunk: RetrievedChunk; terms: string[]; onOpen: OpenDocument }) {
   const pages = chunk.page === null ? "" : ` · p. ${chunk.page}${chunk.pageEnd && chunk.pageEnd !== chunk.page ? `–${chunk.pageEnd}` : ""}`;
   return (
     <article className="passage">
@@ -35,11 +39,12 @@ function Passage({ chunk, terms }: { chunk: RetrievedChunk; terms: string[] }) {
         <summary>Show full section</summary>
         <div className="full"><Highlight text={chunk.text} terms={terms} /></div>
       </details>
+      <button className="link" onClick={() => onOpen(chunk.docId, chunk.section)}><FileText size={12} /> Open the whole document</button>
     </article>
   );
 }
 
-function Answer({ qa, canInsert, onInsert }: { qa: QA; canInsert: boolean; onInsert: (text: string) => void }) {
+function Answer({ qa, canInsert, onInsert, onOpen }: { qa: QA; canInsert: boolean; onInsert: (text: string) => void; onOpen: OpenDocument }) {
   const a = qa.answer;
   const cited = a?.citations.filter((c) => c.cited) ?? [];
   const numbered = a ? a.answer.replace(/\[(S\d+(?:\s*,\s*S\d+)*)\]/g, (_, g: string) => g.split(",").map((s) => `[${s.trim().slice(1)}](#cite-${s.trim()})`).join("")) : "";
@@ -55,7 +60,10 @@ function Answer({ qa, canInsert, onInsert }: { qa: QA; canInsert: boolean; onIns
           {cited.length > 0 && (
             <ul className="sources">
               {cited.map((c) => (
-                <li key={c.id}><sup className="cite">{c.id.slice(1)}</sup> {c.title} › {c.section}</li>
+                <li key={c.id}>
+                  <sup className="cite">{c.id.slice(1)}</sup>{" "}
+                  <button className="source-link" onClick={() => onOpen(c.docId, c.section)} title="Open the whole document">{c.title} › {c.section}</button>
+                </li>
               ))}
             </ul>
           )}
@@ -68,25 +76,95 @@ function Answer({ qa, canInsert, onInsert }: { qa: QA; canInsert: boolean; onIns
   );
 }
 
+function matchesFilter(doc: DocumentSummary, filter: string) {
+  const needle = filter.trim().toLowerCase();
+  if (!needle) return true;
+  return [doc.title, doc.summary, doc.productLine, docTypeLabel(doc.docType)].some((x) => x.toLowerCase().includes(needle));
+}
+
+function Library({ onOpen }: { onOpen: OpenDocument }) {
+  const [list, setList] = useState<DocumentListResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    api<DocumentListResponse>("/api/documents")
+      .then((r) => live && setList(r))
+      .catch((e) => live && setError(messageOf(e)));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const groups = useMemo(() => {
+    const shown = (list?.documents ?? []).filter((d) => matchesFilter(d, filter));
+    const lines = [...new Set(shown.map((d) => d.productLine))].sort((a, b) => {
+      const ia = PRODUCT_LINE_ORDER.indexOf(a);
+      const ib = PRODUCT_LINE_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    });
+    return lines.map((line) => ({ line, docs: shown.filter((d) => d.productLine === line) }));
+  }, [list, filter]);
+
+  if (error) return <p className="alert">{error}</p>;
+  if (!list) return <p className="muted"><Loader2 size={13} className="spin" /> Loading the library…</p>;
+
+  return (
+    <>
+      <label className="search">
+        <Search size={14} />
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={`Filter ${list.documents.length} documents…`} aria-label="Filter documents" />
+      </label>
+      {groups.length === 0 && <p className="muted">No document matches “{filter}”.</p>}
+      {groups.map(({ line, docs }) => (
+        <section key={line} className="lib-group">
+          <h3 className="section">{line}</h3>
+          <ul>
+            {docs.map((d) => (
+              <li key={d.docId}>
+                <button className="doc" onClick={() => onOpen(d.docId)}>
+                  <FileText size={14} />
+                  <span>
+                    <strong>{d.title}</strong>
+                    <span className="doc-meta">{docTypeLabel(d.docType)} · v{d.version}{d.visibility !== "all" ? ` · ${VISIBILITY_LABEL[d.visibility]}` : ""}</span>
+                    <span className="doc-summary">{d.summary}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {list.restricted > 0 && (
+        <p className="restricted small muted"><Lock size={12} /> {list.restricted} more documents are restricted to other teams. You cannot search or open them, and the AI cannot use them for you.</p>
+      )}
+    </>
+  );
+}
+
 export function Knowledge(props: {
   ticketText: string;
   kb: Kb | undefined;
   asking: boolean;
   onAsk: (question: string) => void;
   onInsert: (text: string) => void;
+  onOpen: OpenDocument;
 }) {
-  const { ticketText, kb, asking, onAsk, onInsert } = props;
+  const { ticketText, kb, asking, onAsk, onInsert, onOpen } = props;
   const [question, setQuestion] = useState("");
+  const [tab, setTab] = useState<"ticket" | "library">("ticket");
   const terms = useMemo(() => keyTerms(ticketText), [ticketText]);
   const bottom = useRef<HTMLDivElement>(null);
   const answers = kb?.answers ?? [];
 
   useEffect(() => {
-    if (answers.length > 0) bottom.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [answers.length, answers.at(-1)?.answer]);
+    if (tab === "ticket" && answers.length > 0) bottom.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [tab, answers.length, answers.at(-1)?.answer]);
 
   const submit = (text: string) => {
     if (!text.trim() || asking) return;
+    setTab("ticket");
     onAsk(text.trim());
     setQuestion("");
   };
@@ -96,7 +174,12 @@ export function Knowledge(props: {
       <header className="col-head">
         <h2><BookOpen size={15} /> Knowledge base</h2>
       </header>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === "ticket"} className={tab === "ticket" ? "is-active" : ""} onClick={() => setTab("ticket")}>For this ticket</button>
+        <button role="tab" aria-selected={tab === "library"} className={tab === "library" ? "is-active" : ""} onClick={() => setTab("library")}><LibraryIcon size={13} /> All documents</button>
+      </div>
       <div className="kb-body">
+      {tab === "library" ? <Library onOpen={onOpen} /> : (<>
         <h3 className="section">Relevant to this ticket</h3>
         {kb?.passages === null || kb === undefined ? (
           <p className="muted"><Loader2 size={13} className="spin" /> Finding relevant passages…</p>
@@ -105,12 +188,13 @@ export function Knowledge(props: {
         ) : kb.passages.length === 0 ? (
           <p className="muted">Nothing in the documents matches this ticket closely.</p>
         ) : (
-          kb.passages.map((p) => <Passage key={p.chunkId} chunk={p} terms={terms} />)
+          kb.passages.map((p) => <Passage key={p.chunkId} chunk={p} terms={terms} onOpen={onOpen} />)
         )}
 
         {answers.length > 0 && <h3 className="section">Your questions</h3>}
-        {answers.map((qa) => <Answer key={qa.id} qa={qa} canInsert onInsert={onInsert} />)}
+        {answers.map((qa) => <Answer key={qa.id} qa={qa} canInsert onInsert={onInsert} onOpen={onOpen} />)}
         <div ref={bottom} />
+      </>)}
       </div>
       <form className="ask" onSubmit={(e) => { e.preventDefault(); submit(question); }}>
         {answers.length === 0 && (

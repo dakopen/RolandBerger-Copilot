@@ -1,3 +1,5 @@
+> Out of date. These results are from the earlier coffee machine data set and have not been re-run on the Norvane documents.
+
 # Evaluation results
 
 Date: 2026-11-05. Model: claude-haiku-5-5. Cases: 48.

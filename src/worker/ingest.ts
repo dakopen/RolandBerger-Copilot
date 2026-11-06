@@ -40,6 +40,10 @@ export async function handleIngest(req: Request, env: Env): Promise<Response> {
   const db = env.DB;
 
   if (body.reset) {
+    // Remove the old vectors too. Otherwise vectors of replaced documents keep taking places in the top results and are then dropped at the D1 check.
+    const { results: old } = await db.prepare(`SELECT chunk_id FROM chunks`).all<{ chunk_id: string }>();
+    const oldIds = old.map((r) => r.chunk_id.replace("#", "_"));
+    for (let i = 0; i < oldIds.length; i += 100) await vectorStore(env).delete({ ids: oldIds.slice(i, i + 100) });
     await db.batch([db.prepare(`DELETE FROM chunks_fts`), db.prepare(`DELETE FROM chunks`), db.prepare(`DELETE FROM documents`)]);
   }
 

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "AI-assisted service desk prototype: tickets, a knowledge base that finds and cites company documents, and a human-approved agentic workflow on Cloudflare Workers.",
+  "description": "AI-assisted sales and service desk prototype: a customer inbox, a knowledge base that finds, cites and opens company documents, and a human-approved agentic workflow on Cloudflare Workers.",
   "scripts": {
     "dev": "vite build && wrangler dev",
     "typecheck": "tsc --noEmit",

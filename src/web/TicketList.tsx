@@ -24,6 +24,7 @@ export function TicketList({ tickets, selected, onSelect }: { tickets: Ticket[];
                   </span>
                   <span className={`ticket-subject${replied ? "" : " is-open"}`}>{t.subject}</span>
                   <span className="ticket-preview">
+                    <span className={`kind kind-${t.kind}`}>{t.kind === "sales" ? "Sales" : "Service"}</span>
                     {replied ? (
                       <span className="status"><Check size={12} /> Replied</span>
                     ) : (

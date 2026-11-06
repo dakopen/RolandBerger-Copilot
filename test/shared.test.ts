@@ -165,7 +165,7 @@ describe("pointsToManualInsteadOfSteps", () => {
 describe("other rules", () => {
   it("spots exclusions in English and German", () => {
     expect(mentionsWarrantyExclusion("a third-party seal was fitted")).toBe(true);
-    expect(mentionsWarrantyExclusion("das Trockenlauf passiert")).toBe(true);
+    expect(mentionsWarrantyExclusion("Trockenlauf der Pumpe")).toBe(true);
     expect(mentionsWarrantyExclusion("pumping a slurry")).toBe(true);
     expect(mentionsWarrantyExclusion("the motor is hot after two hours")).toBe(false);
   });

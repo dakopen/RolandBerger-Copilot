@@ -13,13 +13,15 @@ export interface Run {
 
 const KIND_LABEL: Record<StepKind, string> = { llm: "AI", rule: "Fixed rule", search: "Search", human: "Human", action: "Action" };
 const PATH_LABEL: Record<string, string> = {
-  self_fix: "Customer can fix it themselves",
+  self_fix: "Guided fix by the customer's qualified staff",
   spare_part: "Spare part",
-  workshop_repair: "Workshop repair",
+  field_service: "Field service visit",
   clarify: "Ask the customer for more information",
   safety_escalation: "Safety escalation",
+  send_quote: "Send a quote",
+  decline: "Decline politely",
 };
-const WARRANTY_LABEL: Record<string, string> = { covered: "Covered", expired: "Expired", excluded: "Excluded", review: "Needs review", unknown: "Unknown" };
+const WARRANTY_LABEL: Record<string, string> = { covered: "Covered", expired: "Expired", excluded: "Excluded", review: "Needs review", unknown: "Unknown", not_applicable: "Not applicable" };
 
 function Steps({ run }: { run: Run }) {
   const data = run.data;
@@ -73,7 +75,7 @@ function Approval({ data, onDecide }: { data: CaseResponse; onDecide: (action: "
       <dl className="facts">
         <dt>Recommended</dt>
         <dd>{PATH_LABEL[a.path] ?? a.path}</dd>
-        {a.path !== "safety_escalation" && (
+        {a.path !== "safety_escalation" && a.requestType === "service" && (
           <>
             <dt>Warranty</dt>
             <dd>{WARRANTY_LABEL[a.warranty.status]}{a.warranty.reasons[0] ? ` · ${a.warranty.reasons[0]}` : ""}</dd>
@@ -120,9 +122,9 @@ export function Thread(props: {
 
   const renderMessage = (m: Ticket["messages"][number], i: number) => (
     <div key={`${m.from}${i}${m.time}`} className={`msg ${m.from}`}>
-      <span className="avatar" aria-hidden="true">{m.from === "customer" ? initials(ticket.customer) : "SD"}</span>
+      <span className="avatar" aria-hidden="true">{m.from === "customer" ? initials(ticket.customer) : ticket.kind === "sales" ? "SA" : "SV"}</span>
       <div className="bubble">
-        <div className="msg-meta"><strong>{m.from === "customer" ? ticket.customer : "Service team"}</strong><span className="muted">{m.time}</span></div>
+        <div className="msg-meta"><strong>{m.from === "customer" ? ticket.customer : ticket.kind === "sales" ? "Sales team" : "Service team"}</strong><span className="muted">{m.time}</span></div>
         <p>{m.text}</p>
       </div>
     </div>

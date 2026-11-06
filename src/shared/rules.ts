@@ -157,7 +157,7 @@ export function findPolicyViolations(body: string, warrantyStatus: WarrantyResul
   if (warrantyStatus !== "covered" && warrantyStatus !== "not_applicable" && FREE_PROMISE.test(body)) {
     issues.push("The draft promises something free, but coverage is not confirmed.");
   }
-  if (/goodwill|kulanz|30 months|30 monate/i.test(body)) {
+  if (/goodwill|kulanz/i.test(body)) {
     issues.push("The draft mentions the internal goodwill window.");
   }
   if (/price floor|floor price|minimum price|cost price|margin|marge/i.test(body)) {
