@@ -26,4 +26,4 @@ export const VISIBILITY_LABEL: Record<DocumentSummary["visibility"], string> = {
 export const docTypeLabel = (type: string) => DOC_TYPE_LABEL[type] ?? type.replace(/_/g, " ");
 
 /** Order of the groups in the library. Anything not listed comes after, alphabetically. */
-export const PRODUCT_LINE_ORDER = ["Coffee machines", "Washing machines", "Pressure washers", "Robotic lawn mowers", "Routers and Wi-Fi", "3D printers", "Company-wide"];
+export const PRODUCT_LINE_ORDER = ["Magnifica S", "Dinamica", "Eletta Explore", "All coffee machines", "Company-wide"];

@@ -189,6 +189,8 @@ export interface OutlineEntry {
 
 const HEADING_LINE = /^(?:\d{1,2}(?:\.\d{1,2}){0,2}\.?\s+)?[A-Z\u00C0-\u00DC][^.!?:;|]{3,64}$/;
 const NUMBERED_HEADING = /^(?:\d{1,2}(?:\.\d{1,2}){1,3}\s+[A-Z][^.!?:;|]{2,64}|\d{1,2}\s+[A-Z][A-Za-z ,/+&-]{3,50})$/;
+/** "21.4 Cleaning the drip tray" or "22. DESCALING". A numbered step such as "5. Press the OK icon" is not a heading. */
+const SECTION_HEADING = /^(?:\d{1,2}\.\d{1,2}\s+[A-Z][^.!?:;|]{2,64}|\d{1,2}\.\s+[A-Z][A-Z ,&/-]{3,50})$/;
 const CAPS_HEADING = /^[A-Z][A-Z &/-]{6,50}[A-Z]$/;
 const NOT_A_HEADING = /^(english|contents|table of contents|warning|caution|danger|notice|attention|important|note)$/i;
 /** Page headers such as "English 13", "12 English" or "Faults and what to do about them    en". */
@@ -207,13 +209,17 @@ export function firstHeading(text: string): string | null {
 }
 
 /** A numbered heading ("6.3.2 Preparation of the sheet") or an all-caps heading, depending on the style. Null if there is none. */
-export function anyHeading(text: string, style: "numbered" | "caps"): string | null {
+export function anyHeading(text: string, style: "numbered" | "caps" | "sections"): string | null {
   const lines = text.split("\n").map(tidyLine);
+  if (style === "sections") return lines.find((l) => SECTION_HEADING.test(l) && l.split(" ").length <= 10) ?? null;
   if (style === "numbered") return lines.find((l) => NUMBERED_HEADING.test(l) && l.split(" ").length <= 10) ?? null;
   return lines.find((l) => CAPS_HEADING.test(l) && !NOT_A_HEADING.test(l) && l.split(" ").length >= 2) ?? null;
 }
 
-export type HeadingStyle = "plain" | "numbered" | "caps";
+/** Outline titles can carry tabs and object-replacement characters from the PDF. */
+const tidyTitle = (title: string | undefined) => title?.replace(/[\uFFFC\uFFFD]/g, "").replace(/\s+/g, " ").trim() || undefined;
+
+export type HeadingStyle = "plain" | "numbered" | "caps" | "sections";
 
 /**
  * Splits a PDF into sections of a few pages, for manuals whose layout has no reliable heading pattern.
@@ -222,7 +228,8 @@ export type HeadingStyle = "plain" | "numbered" | "caps";
  * are unique and a citation points at pages a customer can look up in their own copy.
  *
  * headingStyle says which headings to look for: "plain" (the first heading-like line), "numbered"
- * ("6.3.2 Calibrate Z" near the top of a page) or "caps" (an all-caps line anywhere in the window).
+ * ("6.3.2 Calibrate Z" near the top of a page), "caps" (an all-caps line anywhere in the window) or
+ * "sections" ("21.4 Cleaning the drip tray" or "22. DESCALING" anywhere on the first page).
  */
 export function splitIntoPageWindows(
   pages: { page: number; text: string }[],
@@ -241,9 +248,15 @@ export function splitIntoPageWindows(
     const top = group[0]!.text.split("\n").slice(0, 6).join("\n");
 
     // An outline entry that starts in the window wins. Otherwise the last entry before it names the topic that continues.
-    const fromOutline = outline.find((e) => e.page >= first && e.page <= last)?.title ?? outline.filter((e) => e.page < first).at(-1)?.title;
+    const fromOutline = tidyTitle(outline.find((e) => e.page >= first && e.page <= last)?.title ?? outline.filter((e) => e.page < first).at(-1)?.title);
     const detected =
-      style === "numbered" ? anyHeading(top, "numbered") : style === "caps" ? anyHeading(group.map((g) => g.text).join("\n"), "caps") : firstHeading(group[0]!.text);
+      style === "numbered"
+        ? anyHeading(top, "numbered")
+        : style === "caps"
+          ? anyHeading(group.map((g) => g.text).join("\n"), "caps")
+          : style === "sections"
+            ? anyHeading(group[0]!.text, "sections")
+            : firstHeading(group[0]!.text);
     const heading = fromOutline ?? detected ?? previous ?? "Pages";
     previous = fromOutline ?? detected ?? previous;
 

@@ -1,4 +1,4 @@
-> Out of date. These results are from an earlier data set (a single coffee machine) and have not been re-run on the current documents.
+> Out of date. These results are from an earlier data set (one machine model) and have not been re-run on the current documents.
 
 # Evaluation results
 

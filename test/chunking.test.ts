@@ -122,6 +122,17 @@ describe("splitIntoPageWindows", () => {
     expect(firstHeading("12 English\nTroubleshooting\ntext")).toBe("Troubleshooting");
   });
 
+  it("finds section headings in a manual with decimal numbers and numbered steps", () => {
+    expect(anyHeading("5. Press the OK icon to confirm\n21.4 Cleaning the drip tray\nbody", "sections")).toBe("21.4 Cleaning the drip tray");
+    expect(anyHeading("intro\n22. DESCALING\nbody", "sections")).toBe("22. DESCALING");
+    expect(anyHeading("8. Once inserted, make sure the buttons have\n3.38 floz of water\n10. Put the tank back.", "sections")).toBeNull();
+  });
+
+  it("tidies tabs and object characters in outline titles", () => {
+    const [first] = splitIntoPageWindows([{ page: 5, text: "text" }], { outline: [{ depth: 0, title: "9.6.2\tDescaling\uFFFC", page: 5 }] });
+    expect(first!.section).toBe("9.6.2 Descaling (p. 5)");
+  });
+
   it("carries a heading forward over pages that have none", () => {
     const sections = splitIntoPageWindows(
       [

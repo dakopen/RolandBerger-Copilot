@@ -36,7 +36,7 @@ describe("synthetic corpus", () => {
 
   it("lists a product line in the library for every public source", () => {
     const sources = JSON.parse(readFileSync("corpus/public/sources.json", "utf8")) as { documents: { id: string; productLine: string; parser: string }[] };
-    expect(sources.documents.length).toBeGreaterThanOrEqual(6);
+    expect(sources.documents.length).toBeGreaterThanOrEqual(5);
     for (const d of sources.documents) expect(PRODUCT_LINE_ORDER, d.id).toContain(d.productLine);
   });
 

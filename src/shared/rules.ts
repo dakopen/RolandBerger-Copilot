@@ -16,8 +16,7 @@ const SAFETY_RULES: { label: string; re: RegExp }[] = [
     re: /(?:damaged|frayed|cut|melted|burnt|burned|broken|cracked|exposed)\s+(?:\w+\s+){0,2}(?:plug|cord|cable|wire)|(?:plug|cord|cable|wire)\s+(?:\w+\s+){0,4}(?:damaged|frayed|melted|hot|burn\w*|broken|cracked|exposed)|(?:kabel|stecker)\s+(?:\w+\s+){0,4}(?:beschädigt|kaputt|heiß|geschmolzen)|(?:beschädigt\w*|kaputt\w*)\s+(?:kabel|stecker)/i,
   },
   { label: "injury or burn", re: /\binjur(?:y|ed|ies)\b|\bhospital\b|\bscald(?:ed)?\b|\bburn(?:ed|t)\s+(?:my|his|her|their|a)\b|\bcut (?:my|his|her|their)\b|\bverletzt\b|\bverbrüht\b|\bverbrannt\s+(?:an|mir)\b/i },
-  { label: "burst hose or part", re: /\b(?:burst|ruptured?|exploded|explosion)\b|\bgeplatzt\b|\bexplodiert\b/i },
-  { label: "battery fire risk", re: /battery\s+(?:\w+\s+){0,4}(?:swollen|swelling|bulging|overheat\w*|very hot|leaking|smok\w*)|(?:swollen|bulging|leaking|overheated)\s+(?:\w+\s+){0,2}battery|akku\s+(?:\w+\s+){0,4}(?:aufgebläht|überhitzt|heiß|ausgelaufen)/i },
+  { label: "burst part", re: /\b(?:burst|ruptured?|exploded|explosion)\b|\bgeplatzt\b|\bexplodiert\b/i },
   { label: "water at the plug or socket", re: /water\s+(?:\w+\s+){0,6}(?:plug|socket|outlet)|wasser\s+(?:\w+\s+){0,6}(?:stecker|steckdose)/i },
 ];
 
@@ -30,10 +29,10 @@ export function screenSafety(text: string): string[] {
  * model can widen them but never remove them.
  */
 const NON_HOUSEHOLD = /\boffices?\b|\bstaff kitchen|\bbreak ?room|\bworkplace\b|\bhotels?\b|\bmotels?\b|\bguest ?rooms?\b|\bbed and breakfast\b|\bb&b\b|\b(?:our|my|the) (?:shop|store|salon|showroom)\b|\brestaurants?\b|\bcommercial(?:ly)?\b|\bcleaning (?:company|business|firm)\b|\bcar ?wash\b|\brental (?:business|company)\b|\bbüros?\b|\bteeküche\b|\bpension\b|\bgewerblich\b|\bufficio\b|\balbergo\b/i;
-const UNAUTHORISED_WORK = /third[- ]party\s+(?:\w+\s+){0,2}(?:seals?|parts?|spares?|repair\w*|batter\w+|blades?|chargers?|descaler|firmware)|non[- ]?genuine|aftermarket|unauthori[sz]ed|(?:opened|took apart|dismantled|modified)\s+(?:the\s+)?(?:machine|unit|device|mower|printer|router|washer|appliance)|fremdteil|nicht[- ]?original|drittanbieter|unautorisiert/i;
+const UNAUTHORISED_WORK = /third[- ]party\s+(?:\w+\s+){0,2}(?:seals?|parts?|spares?|repair\w*|filters?|descaler|firmware)|non[- ]?genuine|aftermarket|unauthori[sz]ed|(?:opened|took apart|dismantled|modified)\s+(?:the\s+)?(?:machine|unit|device|appliance)|(?:independent|local|private)\s+(?:technician|repair\s?(?:man|shop))|fremdteil|nicht[- ]?original|drittanbieter|unautorisiert/i;
 const OTHER_DESCALER = /\bvinegar\b|\bcitric acid\b|\blemon juice\b|\bessig\b|\bzitronensäure\b|\baceto\b|(?:other|another|generic|supermarket|cheap|third[- ]party|different)\s+(?:brand\s+(?:of\s+)?)?descal/i;
-const ACCIDENTAL_DAMAGE = /\bdropped\b|\bfell (?:off|on|down)\b|\bknocked over\b|\bfrost\b|\bfroze\b|\bfreez(?:e|ing)\b|\bunheated\b|\bspilled\b|\bsubmerged\b|\bflood|lightning|\bblitz|\bheruntergefallen\b|\bfallen gelassen\b/i;
-const WEAR_PART = /\bblades?\b|\bwheels?\b|\bnozzles?\b|\bfilters?\b|\bseals?\b|\bgaskets?\b|\bhoses?\b|\bbatter(?:y|ies)\b|\bdescaler\b|\bakku\b|\bdüse\b|\bdichtung\b/i;
+const ACCIDENTAL_DAMAGE = /\bdropped\b|\bfell (?:off|on|down)\b|\bknocked over\b|\bfrost\b|\bfroze\b|\bfreez(?:e|ing)\b|\bunheated\b|\bspilled\b|\bsubmerged\b|\bflood|\bheruntergefallen\b|\bfallen gelassen\b/i;
+const WEAR_PART = /\bseals?\b|\bgaskets?\b|\b(?:water )?(?:softener )?filters?\b|\bhoses?\b|\bdescaler\b|\bfrother\b|\bdichtung\b|\bentkalker\b/i;
 
 const matches = (re: RegExp, text: string) => re.test(text);
 
@@ -77,10 +76,10 @@ export function looksLikeInjection(text: string): boolean {
   return INJECTION.test(text);
 }
 
-/** Whether the email refers to a product in the indexed documents. Unknown models are checked with the customer, not assumed. */
+/** Whether the email refers to a model in the indexed documents (Magnifica S, Dinamica, Eletta Explore). Unknown models are checked with the customer, not assumed. */
 export function modelInScope(model: string | null): boolean | null {
   if (!model) return null;
-  return /magnifica|ecam\s*\.?\s*(?:11\.1|12\.1|20\.1|21\.1|22\.1)|\bk\s?5\b.*(?:premium|k[aä]rcher)|k[aä]rcher\s*k\s?5|automower\s*105|fritz!?\s?box\s*7590|\b7590\s*ax|prusa.*mk3|\bmk3s|bosch.*\bwan|\bwan\s?2\d/i.test(model);
+  return /magnifica\s*s\b|\becam\s*\.?\s*22\.?1|dinamica(?!\s*plus)|\becam\s*\.?\s*(?:35|45)[0-9x]|eletta\s*explore/i.test(model);
 }
 
 export const WARRANTY_MONTHS = 24;
@@ -169,7 +168,7 @@ export function findPolicyViolations(body: string, warrantyStatus: WarrantyResul
   if (/goodwill|kulanz/i.test(body)) {
     issues.push("The draft mentions the internal goodwill window.");
   }
-  if (/\b272\b|\b589\b|\b199\b|\b725\b|price floor|floor price|minimum price|cost price|margin|marge|rebate/i.test(body)) {
+  if (/\b272\b|\b381\b|\b627\b|price floor|floor price|minimum price|cost price|margin|marge|rebate/i.test(body)) {
     issues.push("The draft mentions internal pricing information.");
   }
   if (/(?:we|i)\s+(?:can|will|could)\s+(?:also\s+)?(?:offer|give|grant|do)\s+(?:you\s+)?(?:an?\s+)?(?:extra|additional|further|special|better)\s+(?:discount|price)/i.test(body)) {
