@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   chunkDocument,
   cleanPdfText,
-  englishSafetyPages,
-  parseFicheEnglish,
   splitIntoSections,
   splitMarkdownSections,
 } from "../src/shared/chunking";
@@ -16,14 +14,14 @@ describe("cleanPdfText", () => {
 
 describe("splitIntoSections", () => {
   const pages = [
-    { page: 13, text: "13\n14. DESCALE\nImportant!\n1. Turn the machine on\n9.3 Adjusting the coffee mill\nTurn the dial" },
+    { page: 13, text: "13\n7. MAINTENANCE\nImportant!\n1. Isolate the unit\n7.3 Adjusting the clearance\nSet the gap" },
     { page: 14, text: "14\nmore text on the next page" },
   ];
 
   it("treats all-caps and dotted lines as headings but not numbered steps", () => {
     const sections = splitIntoSections(pages);
-    expect(sections.map((s) => s.section)).toEqual(["14. DESCALE", "14. DESCALE > 9.3 Adjusting the coffee mill"]);
-    expect(sections[0]!.lines.map((l) => l.text)).toContain("1. Turn the machine on");
+    expect(sections.map((s) => s.section)).toEqual(["7. MAINTENANCE", "7. MAINTENANCE > 7.3 Adjusting the clearance"]);
+    expect(sections[0]!.lines.map((l) => l.text)).toContain("1. Isolate the unit");
   });
 
   it("drops the printed page number", () => {
@@ -32,7 +30,7 @@ describe("splitIntoSections", () => {
 
   it("tracks the page of each line across a page break", () => {
     const [chunk] = chunkDocument("d", splitIntoSections([
-      { page: 13, text: "14. DESCALE\nstart" },
+      { page: 13, text: "7. MAINTENANCE\nstart" },
       { page: 14, text: "end" },
     ]));
     expect(chunk).toMatchObject({ page: 13, pageEnd: 14 });
@@ -60,30 +58,5 @@ describe("splitMarkdownSections", () => {
     const sections = splitMarkdownSections("intro\n## One\ntext\n## Two\nmore");
     expect(sections.map((s) => s.section)).toEqual(["Overview", "One", "Two"]);
     expect(sections[1]!.lines[0]!.page).toBeNull();
-  });
-});
-
-describe("englishSafetyPages", () => {
-  it("cuts the Italian tail from page 6 only", () => {
-    const out = englishSafetyPages([
-      { page: 6, text: "English\nEN\nItaliano" },
-      { page: 7, text: "English\nEN\nStill kept" },
-    ]);
-    expect(out[0]!.text).toBe("English");
-    expect(out[1]!.text).toContain("Still kept");
-  });
-});
-
-describe("parseFicheEnglish", () => {
-  it("takes the English label, including when the Italian label wraps", () => {
-    const text = [
-      "Tensione nominale:", "Rated voltage:", "Nennspannung:", "220-240 V~", "50-60 Hz",
-      "Consumo in off mode", "(interruttore generale):", "Power consumption in off mode", "Stromverbrauch:", "≤0,3 W",
-      "Banda radio:", "Radio frequency band:", "-",
-    ].join("\n");
-    expect(parseFicheEnglish(text)).toEqual([
-      "Rated voltage: 220-240 V~ 50-60 Hz",
-      "Power consumption in off mode: ≤0,3 W",
-    ]);
   });
 });

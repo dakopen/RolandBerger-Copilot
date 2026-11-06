@@ -1,29 +1,39 @@
 ---
 id: sales-playbook
-title: Sales Playbook, Magnifica S (Demo Appliance Services)
+title: Sales Playbook, Quoting and Qualification
 doc_type: playbook
-visibility: sales
-version: 2026-01
+visibility: all
+version: 2026-03
+product_line: Company-wide
+summary: Qualifying questions, proposal structure, what to sell with what, and the cases where Norvane declines or refers the customer.
 ---
-SYNTHETIC DOCUMENT. Fictional playbook for a prototype. Product facts must come from the manufacturer's documents.
+SYNTHETIC DOCUMENT. Fictional playbook for a prototype. Product facts must come from the data sheets and manuals.
 
-## 1. Where we sell the Magnifica S
-Priority channels are independent appliance retailers, online resellers, and employee gifting programmes where the machine goes to the employee's own home.
+## 1. Qualify before quoting
+Ask these questions before drafting a proposal:
+1. What is the application and the medium? For pumps: the liquid, its temperature, solids content and pH.
+2. What is the duty point? For pumps: flow and head. For compressors: free air delivery and working pressure. For drives: motor power and voltage. For valves: size, pressure and medium.
+3. Is any part of the installation in a hazardous area, and in which zone?
+4. How many units, how many delivery points, and what delivery date is needed?
+5. Does the customer need commissioning and a service agreement?
+6. What is the supply voltage and the site ambient temperature?
 
-## 2. Where we do not sell it
-The manufacturer designates this machine for household use only. Do not propose it for staff kitchens in offices or shops, for hotels, motels, bed and breakfasts or other guest accommodation. Decline these requests and explain why. Our catalogue has no professional machine, so refer the customer to a specialist supplier.
+## 2. Where Norvane does not quote
+- Slurries, abrasive or fibrous media for pumps. The NP series is not designed for them.
+- Hazardous Zone 0 for any product. Zone 1 or Zone 2 is possible only with the NP-200-X pump.
+- Oil-free compressed air to ISO 8573-1 class 0. The NC series is oil-injected.
+- Sanctioned destinations, see the compliance guideline held by the sales team.
+When a request is outside the range, decline politely, explain the reason from the data sheet and refer the customer to a specialist where possible.
 
-## 3. Qualifying questions
-Ask these before drafting a proposal:
-1. Where will the machines be used?
-2. How many units, and to how many delivery points?
-3. Does the customer need service support, or do they handle it themselves?
-4. What is the required delivery date?
+## 3. Proposal structure
+Use this order: customer need, recommended product and why it fits the duty point, commercial terms, service terms, scope and exclusions, validity. Offers are valid for 30 days. Use list prices and the published volume discount only. State that any further discount needs approval and do not promise one. Standard payment terms are 30 days net, with FCA delivery.
 
-## 4. Proposal structure
-Use this order: customer need, recommended product, commercial terms, service terms, intended use statement, validity. Offers are valid for 30 days. Every proposal must state that the machine is for household use. Standard payment terms are 30 days net.
+## 4. Selling more than one product
+- A pump with a drive: an ND drive pre-set for the pump can cut energy use by 20 to 30% on variable loads.
+- A valve with an actuator: choose an actuator with at least 1.3 times the valve torque at the highest differential pressure.
+- Any rotating machine with a service agreement and Norvane Connect: Plus or Premium for plants that cannot afford downtime.
 
-## 5. Responding to common questions
-- "Can it make two coffees at once?" Yes, using the two-cup buttons, as described in the manual. Pre-ground coffee is limited to one cup at a time.
-- "How much maintenance does it need?" Point to the cleaning and descaling sections of the manual. Be honest that a full descaling cycle takes around 45 minutes.
-- "Is it right for our office?" No. See section 2.
+## 5. Typical customer questions
+- "What is the lead time?" Pumps 6 to 8 weeks, compressors 8 weeks, ND drives up to 75 kW ex stock within 2 weeks, valves 3 weeks, actuators 2 weeks, and 12 weeks for the NP-200-X variant.
+- "Can you give 15%?" The published volume discount applies. Any further discount needs sales management approval. Do not promise it and do not quote percentages that are not in the price list.
+- "Do you offer a longer warranty?" The standard warranty is 24 months from delivery. Longer cover is available only through a service agreement.

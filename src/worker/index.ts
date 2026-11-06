@@ -5,10 +5,11 @@ import { z } from "zod";
 import { CaseConflictError, CaseNotFoundError, advanceCase, decideCase, purgeStaleData, startCase } from "./agent/service";
 import { AuthError, authenticate } from "./auth";
 import type { Env, RequestUser } from "./env";
+import { getDocument, listDocuments } from "./documents";
 import { handleIngest } from "./ingest";
 import { CapExceededError, reserveUnits } from "./limits";
 import { LlmError } from "./llm/run";
-import { answerQuestion, suggestPassages } from "./rag/ask";
+import { ROLE, answerQuestion, suggestPassages } from "./rag/ask";
 import { logEvent } from "./telemetry/log";
 
 // The bundler selects LangGraph's web build, which skips this set-up. Workers supports AsyncLocalStorage,
@@ -54,6 +55,15 @@ app.onError(async (error, c) => {
 
 // Finds the passages most relevant to a ticket. Search only, so it makes no model call and spends no credit.
 app.post("/api/search", async (c) => c.json(await suggestPassages(c.env, SearchBody.parse(await c.req.json()).text)));
+
+// The library and the document reader. Both apply the same role check as search.
+app.get("/api/documents", async (c) => c.json(await listDocuments(c.env, ROLE)));
+
+app.get("/api/documents/:id", async (c) => {
+  const id = z.string().regex(/^[a-z0-9-]{1,80}$/).safeParse(c.req.param("id"));
+  const doc = id.success ? await getDocument(c.env, ROLE, id.data) : null;
+  return doc ? c.json(doc) : c.json({ error: "Document not found." }, 404);
+});
 
 app.post("/api/ask", async (c) => {
   const { question } = AskBody.parse(await c.req.json());

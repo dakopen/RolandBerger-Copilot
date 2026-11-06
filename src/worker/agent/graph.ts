@@ -2,10 +2,14 @@ import { Annotation, END, START, StateGraph, interrupt } from "@langchain/langgr
 import { z } from "zod";
 import { citationCoverage, findUnverifiedFigures, parseCitations, removeInvalidCitations, stripCitations } from "../../shared/grounding";
 import {
+  PIN_PHRASES,
   SAFETY_HOLDING_REPLY,
   checkWarranty,
   findPolicyViolations,
   looksLikeInjection,
+  mentionsOutOfRangeDuty,
+  mentionsWarrantyExclusion,
+  mentionsWearPart,
   modelInScope,
   pointsToManualInsteadOfSteps,
   screenSafety,
@@ -21,18 +25,19 @@ import {
   type WorkflowStep,
 } from "../../shared/types";
 import { runStructured, type LlmContext } from "../llm/run";
-import { ASSESS_PROMPT, DECIDE_PROMPT, EXTRACT_PROMPT, REPLY_PROMPT, formatSources } from "../prompts";
+import { ASSESS_PROMPT, DECIDE_PROMPT, DECIDE_SALES_PROMPT, EXTRACT_PROMPT, REPLY_PROMPT, REPLY_SALES_PROMPT, formatSources } from "../prompts";
 import { mergePinned, toCitations } from "../rag/ask";
 import { HybridRetriever } from "../retrieval/hybrid";
 import { D1Saver } from "./d1-saver";
 
 const ExtractSchema = z.object({
+  request_type: z.enum(["service", "sales"]),
   product_model: z.string().nullable(),
-  symptom_summary: z.string(),
+  request_summary: z.string(),
   search_query: z.string(),
-  purchase_date: z.string().nullable(),
-  purchase_months_ago: z.number().nullable(),
-  usage_context: z.enum(["household", "office", "hotel_or_guest", "shop", "unknown"]),
+  delivery_date: z.string().nullable(),
+  delivery_months_ago: z.number().nullable(),
+  application: z.enum(["standard", "hazardous_area", "abrasive_or_corrosive", "unknown"]),
   language: z.string(),
 });
 
@@ -43,7 +48,13 @@ const AssessSchema = z.object({
 });
 
 const DecideSchema = z.object({
-  path: z.enum(["self_fix", "spare_part", "workshop_repair", "clarify"]),
+  path: z.enum(["self_fix", "spare_part", "field_service", "clarify"]),
+  rationale: z.string(),
+  confidence: z.enum(["low", "medium", "high"]),
+});
+
+const DecideSalesSchema = z.object({
+  path: z.enum(["send_quote", "clarify", "decline"]),
   rationale: z.string(),
   confidence: z.enum(["low", "medium", "high"]),
 });
@@ -78,7 +89,10 @@ export const CaseState = Annotation.Root({
 
 type State = typeof CaseState.State;
 
-const USAGE_TERMS: Partial<Record<string, string>> = { office: "office", hotel_or_guest: "hotel", shop: "shop" };
+/** The model's reading of the application can only widen what the rules look for, never narrow it. */
+const APPLICATION_TERMS: Partial<Record<string, string>> = { hazardous_area: "ATEX zone", abrasive_or_corrosive: "abrasive" };
+
+const isSales = (state: State) => state.extraction?.request_type === "sales";
 
 export const MAX_SEARCH_ATTEMPTS = 2;
 const step = (node: string, kind: WorkflowStep["kind"], start: number, summary: string, detail?: string[]): WorkflowStep => ({
@@ -96,6 +110,7 @@ export function buildApprovalPacket(state: State): ApprovalPacket {
   const validIds = state.evidence.map((_, i) => `S${i + 1}`);
   const { used } = parseCitations(state.body, validIds);
   return {
+    requestType: state.extraction?.request_type ?? "service",
     path: state.path ?? "clarify",
     rationale: state.rationale,
     warranty: state.warranty ?? { status: "unknown", reasons: [], monthsSincePurchase: null },
@@ -138,10 +153,13 @@ export function buildCaseGraph(ctx: LlmContext) {
         extraction: data,
         query: data.search_query,
         steps: [
-          step("parse_email", "llm", start, data.symptom_summary, [
+          step("parse_email", "llm", start, data.request_summary, [
+            `Type: ${data.request_type === "sales" ? "sales enquiry" : "service case"}`,
             `Model: ${data.product_model ?? "not stated"}`,
-            `Purchase: ${data.purchase_date ?? (data.purchase_months_ago !== null ? `about ${data.purchase_months_ago} months ago` : "not stated")}`,
-            `Used in: ${data.usage_context}`,
+            ...(data.request_type === "service"
+              ? [`Delivered: ${data.delivery_date ?? (data.delivery_months_ago !== null ? `about ${data.delivery_months_ago} months ago` : "not stated")}`]
+              : []),
+            `Application: ${data.application.replace(/_/g, " ")}`,
             `Language: ${data.language}`,
           ]),
         ],
@@ -164,12 +182,16 @@ export function buildCaseGraph(ctx: LlmContext) {
     .addNode("check_warranty", (state: State) => {
       const start = Date.now();
       const extraction = state.extraction;
+      if (isSales(state)) {
+        const warranty: WarrantyResult = { status: "not_applicable", reasons: [], monthsSincePurchase: null };
+        return { warranty, steps: [step("check_warranty", "rule", start, "Not applicable: this is a sales enquiry")] };
+      }
       // The model's reading can only widen the exclusion. The rule still reads the raw email, so the model cannot remove it.
-      const usageTerm = extraction ? USAGE_TERMS[extraction.usage_context] : undefined;
+      const applicationTerm = extraction ? APPLICATION_TERMS[extraction.application] : undefined;
       const warranty = checkWarranty({
-        emailText: usageTerm ? `${state.email}\n${usageTerm}` : state.email,
-        purchaseDate: extraction?.purchase_date ?? null,
-        purchaseMonthsAgo: extraction?.purchase_months_ago ?? null,
+        emailText: applicationTerm ? `${state.email}\n${applicationTerm}` : state.email,
+        purchaseDate: extraction?.delivery_date ?? null,
+        purchaseMonthsAgo: extraction?.delivery_months_ago ?? null,
         today: new Date(),
       });
       return { warranty, steps: [step("check_warranty", "rule", start, `Warranty status: ${warranty.status}`, warranty.reasons)] };
@@ -179,7 +201,14 @@ export function buildCaseGraph(ctx: LlmContext) {
       // Least privilege: the workflow searches as the service role, without confidential policies, whoever started it.
       const retriever = new HybridRetriever({ env, role: "service", k: 6, excludeDocIds: CONFIDENTIAL_DOC_IDS });
       const found = await retriever.search(state.query);
-      const pinned = state.warranty?.status === "excluded" ? await retriever.pinByPhrase("household appliance only") : [];
+      // Mandatory rules are loaded whatever the ranking says, so a draft cannot miss the exclusion or the range limit that decides the case.
+      const pinned: RetrievedChunk[] = [];
+      if (isSales(state)) {
+        if (mentionsOutOfRangeDuty(state.email)) pinned.push(...(await retriever.pinByPhrase(PIN_PHRASES.outOfRange)));
+      } else {
+        if (state.warranty?.status === "excluded" || mentionsWarrantyExclusion(state.email)) pinned.push(...(await retriever.pinByPhrase(PIN_PHRASES.warrantyExclusions)));
+        if (state.warranty?.status === "review" && mentionsWearPart(state.email)) pinned.push(...(await retriever.pinByPhrase(PIN_PHRASES.wearParts)));
+      }
       const evidence = mergePinned(pinned, found, 6);
       return {
         evidence,
@@ -206,7 +235,7 @@ export function buildCaseGraph(ctx: LlmContext) {
           route: "assess",
           promptVersion: ASSESS_PROMPT.version,
           system: ASSESS_PROMPT.system,
-          user: `Problem: ${state.extraction?.symptom_summary ?? ""}\n\n${formatSources(state.evidence)}`,
+          user: `Request: ${state.extraction?.request_summary ?? ""}\n\n${formatSources(state.evidence)}`,
         },
         AssessSchema,
       );
@@ -234,31 +263,44 @@ export function buildCaseGraph(ctx: LlmContext) {
           steps: [step("decide_action", "rule", start, "Safety escalation (fixed rule, no model used)")],
         };
       }
-      const inScope = modelInScope(state.extraction?.product_model ?? null);
+      const sales = isSales(state);
+      // A service case for a model outside the range cannot be answered from the indexed manuals. A sales enquiry may name any model as a reference.
+      const inScope = sales ? null : modelInScope(state.extraction?.product_model ?? null);
       if (inScope === false) {
         return {
           path: "clarify" as const,
-          rationale: `The email refers to ${state.extraction?.product_model}, which the indexed manual does not cover.`,
+          rationale: `The email refers to ${state.extraction?.product_model}, which the indexed manuals do not cover.`,
           steps: [step("decide_action", "rule", start, "Clarify: this model is outside the indexed documents")],
         };
       }
       if (!state.evidenceSufficient) {
         return {
           path: "clarify" as const,
-          rationale: "The documents do not cover this problem well enough to recommend a resolution.",
-          steps: [step("decide_action", "rule", start, "Clarify: not enough evidence to recommend a resolution")],
+          rationale: sales ? "The documents do not show a fitting product for this enquiry, so the duty data must be clarified first." : "The documents do not cover this problem well enough to recommend a resolution.",
+          steps: [step("decide_action", "rule", start, sales ? "Clarify: not enough evidence to recommend a product" : "Clarify: not enough evidence to recommend a resolution")],
         };
       }
-      const { data } = await runStructured(
-        ctx,
-        {
-          route: "decide",
-          promptVersion: DECIDE_PROMPT.version,
-          system: DECIDE_PROMPT.system,
-          user: `Model: ${state.extraction?.product_model ?? "not stated"}\nProblem: ${state.extraction?.symptom_summary ?? ""}\nWarranty result (final): ${state.warranty?.status}\n\n${formatSources(state.evidence)}`,
-        },
-        DecideSchema,
-      );
+      const { data } = sales
+        ? await runStructured(
+            ctx,
+            {
+              route: "decide",
+              promptVersion: DECIDE_SALES_PROMPT.version,
+              system: DECIDE_SALES_PROMPT.system,
+              user: `Model named: ${state.extraction?.product_model ?? "not stated"}\nEnquiry: ${state.extraction?.request_summary ?? ""}\n\n${formatSources(state.evidence)}\n\n${asEmail(state.email)}`,
+            },
+            DecideSalesSchema,
+          )
+        : await runStructured(
+            ctx,
+            {
+              route: "decide",
+              promptVersion: DECIDE_PROMPT.version,
+              system: DECIDE_PROMPT.system,
+              user: `Model: ${state.extraction?.product_model ?? "not stated"}\nProblem: ${state.extraction?.request_summary ?? ""}\nWarranty result (final): ${state.warranty?.status}\n\n${formatSources(state.evidence)}`,
+            },
+            DecideSchema,
+          );
       const path: ResolutionPath = data.confidence === "low" ? "clarify" : data.path;
       const note = data.confidence === "low" && data.path !== "clarify" ? ` Low confidence, so the model's suggestion of ${data.path} was changed to clarify.` : "";
       return {
@@ -281,16 +323,17 @@ export function buildCaseGraph(ctx: LlmContext) {
         };
       }
 
+      const sales = isSales(state);
       const { data } = await runStructured(
         ctx,
         {
           route: "draft",
-          promptVersion: REPLY_PROMPT.version,
-          system: REPLY_PROMPT.system,
+          promptVersion: sales ? REPLY_SALES_PROMPT.version : REPLY_PROMPT.version,
+          system: sales ? REPLY_SALES_PROMPT.system : REPLY_PROMPT.system,
           user: [
             `Resolution path (final): ${state.path}`,
             // A rule, not a prompt request: telling someone a self-fix is "covered" is misleading.
-            state.path === "self_fix" && state.warranty?.status === "covered"
+            sales || (state.path === "self_fix" && state.warranty?.status === "covered")
               ? "Warranty result (final): not relevant"
               : `Warranty result (final): ${state.warranty?.status}. ${state.warranty?.reasons.join(" ")}`,
             `Reply language: ${language}`,
@@ -320,7 +363,7 @@ export function buildCaseGraph(ctx: LlmContext) {
         const coverage = citationCoverage(state.body);
         if (coverage.citedSentences === 0) flags.push({ level: "warning", message: "The draft has no citations, so its facts cannot be traced." });
       }
-      if (pointsToManualInsteadOfSteps(stripCitations(state.body))) {
+      if (!isSales(state) && pointsToManualInsteadOfSteps(stripCitations(state.body))) {
         flags.push({ level: "warning", message: "The draft refers the customer to a manual section instead of giving the steps. Check that it is enough to act on." });
       }
       if (state.injectionSuspected) {
@@ -328,6 +371,9 @@ export function buildCaseGraph(ctx: LlmContext) {
       }
       if (state.warranty?.status === "review") {
         flags.push({ level: "info", message: "Warranty needs a human decision. The draft does not promise coverage." });
+      }
+      if (isSales(state) && /discount|rabatt|best price|better price|% off/i.test(state.email)) {
+        flags.push({ level: "info", message: "The customer asks for a discount. Only the published volume terms are in the draft. Anything more needs approval from sales management." });
       }
       return {
         flags,

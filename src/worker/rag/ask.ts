@@ -5,7 +5,7 @@ import {
   parseCitations,
   removeInvalidCitations,
 } from "../../shared/grounding";
-import { mentionsNonHouseholdUse } from "../../shared/rules";
+import { PIN_PHRASES, mentionsOutOfRangeDuty, mentionsWarrantyExclusion } from "../../shared/rules";
 import type { AnswerResponse, Citation, RetrievedChunk, Role } from "../../shared/types";
 import type { Env } from "../env";
 import { runText } from "../llm/run";
@@ -35,7 +35,7 @@ export function sourceSummary(chunks: RetrievedChunk[]) {
   return chunks.map((c) => ({ chunkId: c.chunkId, docId: c.docId, score: c.score, vectorScore: c.vectorScore, keywordRank: c.keywordRank }));
 }
 
-/** The helpdesk is used by the service team, so everything here runs as that role. */
+/** The helpdesk runs as the service role. Documents meant only for the sales team stay hidden, and only their number is shown. */
 export const ROLE: Role = "service";
 
 /** Passages worth showing next to a ticket. Search only: no model call is made. */
@@ -57,8 +57,11 @@ export async function answerQuestion(input: {
   const start = Date.now();
   const retriever = new HybridRetriever({ env, role: ROLE, k: 6 });
   const found = await retriever.search(question);
-  // The household-only rule must not depend on search ranking when someone asks about an office or a hotel.
-  const pinned = mentionsNonHouseholdUse(question) ? await retriever.pinByPhrase("household appliance only") : [];
+  // An exclusion or range limit must not depend on search ranking when someone asks about a slurry, a hazardous area or a repair by a third party.
+  const pinned = [
+    ...(mentionsWarrantyExclusion(question) ? await retriever.pinByPhrase(PIN_PHRASES.warrantyExclusions) : []),
+    ...(mentionsOutOfRangeDuty(question) ? await retriever.pinByPhrase(PIN_PHRASES.outOfRange) : []),
+  ];
   const chunks = mergePinned(pinned, found, 6);
 
   const finish = async (response: Omit<AnswerResponse, "traceId" | "searchMode" | "latencyMs">): Promise<AnswerResponse> => {

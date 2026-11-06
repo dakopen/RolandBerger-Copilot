@@ -1,27 +1,38 @@
 ---
 id: service-procedures
-title: Service Procedures and Service Levels (Demo Appliance Services)
+title: Service Procedures and Service Levels
 doc_type: procedure
 visibility: all
 version: 2026-01
+product_line: Company-wide
+summary: Triage, choosing a resolution path, field service dispatch, returns and rules for customer replies.
 ---
 SYNTHETIC DOCUMENT. Fictional procedures for a prototype.
 
 ## 1. Service levels
-First response to a customer email: within 1 business day. Safety-related cases: within 2 hours during business hours. Standard workshop repair turnaround: 10 business days from receipt of the machine.
+First response to a customer email: within 1 business day. Safety-related cases: within 2 hours during business hours. Field engineer visit for customers without a service agreement: scheduled within 10 business days. Spare parts in stock ship the same day when ordered before 14:00.
 
 ## 2. Choosing a resolution path
-- Self-fix: the manufacturer's instructions describe a remedy the customer can safely perform, and there is no safety concern.
-- Spare part: a removable part is damaged or missing and the customer can fit it without tools.
-- Workshop repair: the fault persists after the documented remedy, or the instructions say to contact Customer Services.
-- Clarify: key facts such as the model, the symptom or the purchase date are missing.
+- Guided fix: the product manual describes a remedy that a qualified person at the customer can perform safely, and there is no safety concern.
+- Spare part: a wear part or a replaceable part is worn or damaged and the customer can fit it with the manual, or the part is sold for fitting by trained personnel.
+- Field service: the fault persists after the documented remedy, the work needs a trained engineer or tools, or the manual says to contact service.
+- Clarify: key facts such as the model, serial number, symptom, delivery date or operating conditions are missing.
 - Safety escalation: any trigger in the Safety Escalation Matrix. This path always overrides the others.
 
-## 3. Return merchandise authorisation (RMA)
-1. Confirm the model and the purchase date.
-2. Ask the customer to empty the water tank, drip tray and grounds container before packing.
-3. Issue an RMA number and a prepaid label if the repair is covered. If it is not covered, send the charge estimate and wait for written acceptance.
-4. Book the repair into the workshop queue.
+## 3. Information needed for every case
+Serial number from the nameplate, the model, the delivery date, a description of the fault, the alarm code if there is one, the operating conditions, and photos or a video where useful.
 
-## 4. Replies to customers
-Replies should answer the question first, give numbered steps where needed, and state the next step clearly. Quote the manufacturer's instructions rather than paraphrasing safety warnings. Reply in the language the customer used. Never include internal notes, goodwill limits or sales information.
+## 4. Return merchandise authorisation (RMA) for drives and actuators
+1. Confirm the model, the serial number and the delivery date.
+2. Check the fault code and the firmware version. Update the firmware before returning a drive if the fault is covered by a service bulletin.
+3. Issue an RMA number. For a covered fault, send a prepaid label. For an uncovered fault, send a charge estimate and wait for written acceptance.
+4. Customers with a Premium agreement get an advance replacement within 2 business days.
+
+## 5. Field service dispatch
+1. Check the safety status and the customer's site access rules.
+2. Choose an engineer trained on the product line.
+3. Send the engineer the case history, the serial number, the parts expected and the site safety rules.
+4. Quote the visit with the rates in the Equipment Price List unless the visit is covered by warranty or an agreement.
+
+## 6. Replies to customers
+Replies answer the question first, give numbered steps where needed, and state the next step clearly. Quote safety instructions from the manual instead of paraphrasing them. Reply in the language the customer used. Never include internal notes, goodwill limits or sales margins.

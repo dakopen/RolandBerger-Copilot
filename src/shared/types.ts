@@ -6,7 +6,7 @@ export const ROLE_VISIBILITY: Record<Role, readonly string[]> = {
 };
 
 /** Internal documents that must never feed customer-facing text, whichever role is drafting. */
-export const CONFIDENTIAL_DOC_IDS = ["discount-policy", "service-goodwill-limits"] as const;
+export const CONFIDENTIAL_DOC_IDS = ["discount-policy", "service-goodwill-limits", "competitor-battlecards"] as const;
 
 export interface RetrievedChunk {
   chunkId: string;
@@ -28,6 +28,30 @@ export interface Citation extends RetrievedChunk {
   /** Label used in the text, such as S1. */
   id: string;
   cited: boolean;
+}
+
+/** A document as listed in the library. */
+export interface DocumentSummary {
+  docId: string;
+  title: string;
+  docType: string;
+  productLine: string;
+  origin: "public" | "synthetic";
+  visibility: "all" | "sales" | "service";
+  version: string;
+  summary: string;
+  sourceUrl: string | null;
+}
+
+export interface DocumentListResponse {
+  documents: DocumentSummary[];
+  /** Documents this role may not open. Only the number is shared, not the titles. */
+  restricted: number;
+}
+
+export interface DocumentFull extends DocumentSummary {
+  /** The whole document as Markdown. */
+  body: string;
 }
 
 export type AnswerStatus = "answered" | "abstained" | "blocked";
@@ -60,10 +84,12 @@ export interface WorkflowStep {
   latencyMs: number;
 }
 
-export type ResolutionPath = "self_fix" | "spare_part" | "workshop_repair" | "clarify" | "safety_escalation";
+export type ResolutionPath = "self_fix" | "spare_part" | "field_service" | "clarify" | "safety_escalation" | "send_quote" | "decline";
+
+export type RequestType = "service" | "sales";
 
 export interface WarrantyResult {
-  status: "covered" | "expired" | "excluded" | "review" | "unknown";
+  status: "covered" | "expired" | "excluded" | "review" | "unknown" | "not_applicable";
   reasons: string[];
   monthsSincePurchase: number | null;
 }
@@ -74,6 +100,7 @@ export interface DraftFlag {
 }
 
 export interface ApprovalPacket {
+  requestType: RequestType;
   path: ResolutionPath;
   rationale: string;
   warranty: WarrantyResult;
@@ -102,7 +129,7 @@ export const NODE_LABELS: Record<string, string> = {
   parse_email: "Read the customer email",
   safety_screen: "Screen for safety issues",
   check_warranty: "Check warranty",
-  search_evidence: "Search manuals and past tickets",
+  search_evidence: "Search the knowledge base",
   assess_evidence: "Assess the evidence",
   decide_action: "Recommend a resolution",
   draft_reply: "Draft the reply",

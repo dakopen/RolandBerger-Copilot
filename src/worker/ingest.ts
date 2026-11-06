@@ -14,6 +14,9 @@ const Body = z.object({
       visibility: z.enum(["all", "sales", "service"]),
       sourceUrl: z.string().nullable(),
       version: z.string(),
+      productLine: z.string(),
+      summary: z.string(),
+      body: z.string(),
     }),
   ),
   chunks: z.array(
@@ -44,8 +47,8 @@ export async function handleIngest(req: Request, env: Env): Promise<Response> {
     await db.batch(
       body.documents.map((d) =>
         db
-          .prepare(`INSERT OR REPLACE INTO documents (doc_id, title, doc_type, origin, visibility, source_url, version) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-          .bind(d.docId, d.title, d.docType, d.origin, d.visibility, d.sourceUrl, d.version),
+          .prepare(`INSERT OR REPLACE INTO documents (doc_id, title, doc_type, origin, visibility, source_url, version, product_line, summary, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .bind(d.docId, d.title, d.docType, d.origin, d.visibility, d.sourceUrl, d.version, d.productLine, d.summary, d.body),
       ),
     );
   }

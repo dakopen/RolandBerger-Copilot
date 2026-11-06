@@ -1,40 +1,4 @@
 {
-  "note": "Official De'Longhi documents for the Magnifica S ECAM22.110. They are downloaded by script and indexed locally, not redistributed in this repository.",
-  "supportPage": "https://www.delonghi.com/en/s/ECAM22.110.B",
-  "documents": [
-    {
-      "id": "delonghi-manual",
-      "title": "De'Longhi Instructions for Use (ECAM11.1XX to 22.1XX)",
-      "doc_type": "manual",
-      "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=303066&download=true",
-      "version": "57132C9061_00_0324",
-      "parser": "manual",
-      "pages": [7, 17]
-    },
-    {
-      "id": "delonghi-safety",
-      "title": "De'Longhi Safety Warnings, Coffee Machines",
-      "doc_type": "safety",
-      "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=285990&download=true",
-      "version": "2026-06",
-      "parser": "safety",
-      "pages": [6, 9]
-    },
-    {
-      "id": "delonghi-fiche",
-      "title": "De'Longhi Product Fiche, Technical Specifications",
-      "doc_type": "product_sheet",
-      "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=346702&download=true",
-      "version": "2026-04",
-      "parser": "fiche",
-      "pages": [1, 1]
-    }
-  ],
-  "notIndexed": [
-    {
-      "title": "De'Longhi Quick Start Guide",
-      "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=379616&download=true",
-      "reason": "Mostly pictures with no extractable instructions. Would need vision-based parsing."
-    }
-  ]
+  "note": "No public documents are indexed in the current data set. Add entries here, run pnpm corpus:fetch, and each PDF is downloaded, parsed into sections and indexed next to the synthetic documents. Downloaded files stay out of the repository.",
+  "documents": []
 }
