@@ -4,7 +4,7 @@
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Reachable only through the Access-protected custom domain, never through a *.workers.dev address.
+  // Public demo on the custom domain, never on a *.workers.dev address. Search engines are told to stay away in robots.txt, the page and the headers.
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "rolandberger.o1f.com", "custom_domain": true }],
@@ -33,8 +33,8 @@
   "vars": {
     "LLM_PROVIDER": "anthropic",
     "LLM_MODEL": "claude-haiku-5-5",
-    "AUTH_MODE": "access",
+    "AUTH_MODE": "dev",
     "DAILY_REQUEST_CAP": "400",
-    "USER_DAILY_CAP": "80"
+    "USER_DAILY_CAP": "400"
   }
 }

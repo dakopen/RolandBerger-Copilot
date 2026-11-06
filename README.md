@@ -2,7 +2,7 @@
 
 A working prototype of a desk for sales and service teams with an AI built in. Customers write in with questions that the manuals and FAQ already answer, and with requests for quotes. The AI finds the passages that matter, drafts a cited reply, lets the agent open any source document in full, and stops for human approval before anything is sent. The same workflow handles a service question and a sales enquiry.
 
-**Live demo:** https://rolandberger.o1f.com (login required)
+**Live demo:** https://rolandberger.o1f.com (open to everyone, not indexed by search engines)
 
 The company is **De'Longhi (Demo)**: a fictional sales and service organisation for De'Longhi bean-to-cup coffee machines. It stands in for the client in the brief, and it sells one product family, like a real company would. The product knowledge is **real**: the official, public manuals of three models. Everything else (policies, prices, FAQ, tickets, proposals) is synthetic, written for this demo. None of it is an official De'Longhi document. This is an independent prototype, not affiliated with De'Longhi or with Roland Berger.
 
@@ -50,7 +50,7 @@ The desk runs as the service role. The two sales-only documents are not listed, 
 
 ```mermaid
 flowchart LR
-  U[Service agent] --> A[Cloudflare Access<br/>login] --> W[Worker<br/>API + web app]
+  U[Service agent] --> W[Worker<br/>API + web app]
   W --> R{Hybrid retriever<br/>filtered by role}
   R --> V[(Vectorize<br/>bge-m3 embeddings)]
   R --> K[(D1 full-text<br/>BM25)]
@@ -136,6 +136,6 @@ This is a small regression set. It is not a statistical estimate of production q
 | A sales or customer-service response draft | The workflow's reply, for both service cases and sales enquiries |
 | One agentic workflow with visible steps and a human checkpoint | **Resolve with AI**, which always stops at the approval |
 | Telemetry without sensitive data | Prompts, answers, retrieved sources, workflow steps and errors are stored redacted, with users as a salted hash |
-| Access control and confidentiality | Role filter on every search and read, confidential documents excluded from drafts, raw emails deleted at close |
+| Access control and confidentiality | The demo is open, with one fixed service role and daily request caps. `AUTH_MODE=access` switches on Cloudflare Access login for a real rollout. Role filter on every search and read, confidential documents excluded from drafts, raw emails deleted at close |
 
 Not in the interface: a thumbs up or down on an answer. The feedback table exists in the schema, but the route and buttons were removed in the helpdesk rebuild.
