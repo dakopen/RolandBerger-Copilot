@@ -23,6 +23,7 @@ ul, ol { list-style: none; }
 .app { height: 100vh; display: flex; flex-direction: column; }
 .topbar { background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 44px; flex: none; }
 .topbar .muted { color: #aaa; }
+.product { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr) 380px; }
 .col { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }

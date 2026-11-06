@@ -1,4 +1,4 @@
-import { Headset } from "lucide-react";
+import { Coffee, Headset } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnswerResponse, CaseResponse, RetrievedChunk } from "../shared/types";
 import { api, messageOf } from "./api";
@@ -95,7 +95,9 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <span className="brand"><Headset size={18} /> Service Desk</span>
-        <span className="muted small">Demo data. Nothing is sent to customers.</span>
+        <span className="product" title="Demo data. Nothing is sent to customers.">
+          <Coffee size={16} /> De'Longhi Magnifica S coffee machine <span className="muted small">· Demo data</span>
+        </span>
       </header>
       <div className="layout">
         <TicketList tickets={tickets} selected={selected} onSelect={setSelected} />
