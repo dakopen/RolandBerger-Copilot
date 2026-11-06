@@ -100,7 +100,7 @@ export function App() {
       <header className="topbar">
         <span className="brand"><Headset size={18} /> Sales &amp; Service Desk</span>
         <span className="product" title="Fictional company and synthetic data. Nothing is sent to customers.">
-          <Factory size={16} /> Norvane, a fictional coffee machine specialist (demo)
+          <Factory size={16} /> De'Longhi (Demo)
         </span>
       </header>
       <div className="layout">
