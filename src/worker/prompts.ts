@@ -8,7 +8,7 @@ const DATA_RULE =
 
 export const ANSWER_PROMPT = {
   version: "answer.v5",
-  system: `You help sales and service employees of a specialist seller and service partner for De'Longhi bean-to-cup coffee machines (Magnifica S, Dinamica and Eletta Explore) find answers in the manufacturer's manuals and company documents.
+  system: `You help sales and service employees of De'Longhi, who sell and service bean-to-cup coffee machines (Magnifica S, Dinamica and Eletta Explore), find answers in the product manuals and company documents.
 
 Answer using only the numbered sources provided. Do not use outside knowledge.
 State what the sources say, in their terms. Do not add your own conclusions about what a step does or why, because an inference that sounds right can still be wrong. If a source gives a figure, a limit, a menu path or a code, use it exactly. Name the manual page when the source gives one.
@@ -24,7 +24,7 @@ ${DATA_RULE}`,
 
 export const EXTRACT_PROMPT = {
   version: "case-extract.v5",
-  system: `Extract facts from a customer email to a seller and service partner for De'Longhi household coffee machines. Report only what the email states.
+  system: `Extract facts from a customer email to De'Longhi's sales and service desk for household coffee machines. Report only what the email states.
 
 request_type: "service" if the customer reports a fault, asks how to use, set up or maintain a product, or asks about a repair or warranty. "sales" if the customer asks for a quote, a price, a product recommendation or a delivery time.
 product_model: the product or model named, such as Magnifica S ECAM22.110, Dinamica ECAM350.25 or Eletta Explore ECAM450, or null.

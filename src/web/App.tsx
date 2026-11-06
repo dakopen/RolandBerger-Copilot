@@ -99,7 +99,7 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <span className="brand"><Headset size={18} /> Sales &amp; Service Desk</span>
-        <span className="product" title="Fictional company and synthetic data. Nothing is sent to customers.">
+        <span className="product" title="A demo with fictional company data. Nothing is sent to customers.">
           <Factory size={16} /> De'Longhi (Demo)
         </span>
       </header>
@@ -116,6 +116,7 @@ export function App() {
         />
         <Knowledge
           ticketText={customerText(ticket)}
+          suggestions={ticket.questions}
           kb={kbs[ticket.id]}
           asking={asking}
           onAsk={ask}

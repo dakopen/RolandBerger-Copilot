@@ -88,7 +88,7 @@ export function DocViewer({ docId, section, onClose }: { docId: string; section?
                   <span className="badge">{docTypeLabel(doc.docType)}</span>
                   <span className="badge">Version {doc.version}</span>
                   <span className="badge">{VISIBILITY_LABEL[doc.visibility]}</span>
-                  <span className={`badge${doc.origin === "synthetic" ? " is-synthetic" : ""}`}>{doc.origin === "synthetic" ? "Synthetic" : "Public source"}</span>
+                  {doc.origin === "public" && <span className="badge">Public source</span>}
                 </p>
               )}
             </div>

@@ -1,14 +1,12 @@
 ---
 id: care-plans
-title: Norvane Care Plans
+title: De'Longhi Care Plans
 doc_type: policy
 visibility: all
 version: 2026-02
 product_line: Company-wide
 summary: Optional paid care plans that extend cover beyond the 24-month warranty, with what each plan includes.
 ---
-SYNTHETIC DOCUMENT. Fictional offer of the fictional company Norvane.
-
 ## 1. Plans
 | Plan | Term | Price as share of retail price | Included |
 |---|---|---|---|

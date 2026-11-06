@@ -25,10 +25,6 @@ describe("synthetic corpus", () => {
     }
   });
 
-  it("says in every document that it is synthetic", () => {
-    for (const [id, { body }] of docs) expect(body, id).toMatch(/SYNTHETIC DOCUMENT/);
-  });
-
   it("covers all three visibility levels", () => {
     const visibility = new Set([...docs.values()].map((d) => d.meta.visibility));
     expect([...visibility].sort()).toEqual(["all", "sales", "service"]);
@@ -86,7 +82,7 @@ describe("evaluation set", () => {
 
 describe("document reader", () => {
   it("splits a document on second-level headings and keeps the preface", () => {
-    const parts = splitParts("SYNTHETIC DOCUMENT.\n\n## 1. One\ntext\n## 2. Two\nmore");
+    const parts = splitParts("Intro text.\n\n## 1. One\ntext\n## 2. Two\nmore");
     expect(parts.map((p) => p.title)).toEqual([null, "1. One", "2. Two"]);
     expect(parts[1]!.text).toContain("text");
   });

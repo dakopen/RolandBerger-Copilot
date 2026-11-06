@@ -7,8 +7,6 @@ version: 2026-01
 product_line: Company-wide
 summary: The customer reports that always trigger a safety escalation and the required response, decided by rules and never by AI.
 ---
-SYNTHETIC DOCUMENT. Fictional procedure of the fictional company Norvane.
-
 ## 1. Triggers
 Treat a case as a safety escalation if the customer mentions any of these: burning smell, smoke, sparks, flames or fire, electric shock, a damaged power cord or plug, water reaching a plug or socket, a scald or burn injury from hot water or steam, any other injury, or a part that burst.
 

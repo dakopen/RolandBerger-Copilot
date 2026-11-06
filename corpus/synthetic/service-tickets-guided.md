@@ -7,8 +7,6 @@ version: 2026-H1
 product_line: Company-wide
 summary: Eight resolved how-to and fault cases on the Magnifica S, Dinamica and Eletta Explore that the customer fixed with the manual's steps.
 ---
-SYNTHETIC DOCUMENT. All tickets are fictional and contain no personal data.
-
 ## TCK-3012: Descale light still flashing after using vinegar
 Product: Magnifica S ECAM22.110.B. Symptom: the descale light kept flashing after the customer descaled with household vinegar. Cause: the descaling programme had not been run with De'Longhi descaler. Resolution: guided the customer through the descaling cycle in the manual, with De'Longhi descaler, a container of 2 litres and about 45 minutes. We noted that an unsuitable descaler can cause faults that are not covered. Path: guided fix.
 

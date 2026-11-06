@@ -6,7 +6,7 @@ export const ROLE_VISIBILITY: Record<Role, readonly string[]> = {
 };
 
 /** Internal documents that must never feed customer-facing text, whichever role is drafting. */
-export const CONFIDENTIAL_DOC_IDS = ["discount-policy", "service-goodwill-limits", "supplier-rebates"] as const;
+export const CONFIDENTIAL_DOC_IDS = ["discount-policy", "service-goodwill-limits", "dealer-rebates"] as const;
 
 export interface RetrievedChunk {
   chunkId: string;

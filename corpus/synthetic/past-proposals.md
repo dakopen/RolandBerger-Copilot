@@ -7,8 +7,6 @@ version: 2026-06
 product_line: Company-wide
 summary: Five anonymised proposals, three won and two declined, with prices, discounts and the reasons.
 ---
-SYNTHETIC DOCUMENT. All customers, quantities and terms are fictional. Released to all customer-facing teams as anonymised examples.
-
 ## PROP-4012: Independent retailer, 40 Magnifica S (won)
 Need: an entry bean-to-cup machine for a 6-store appliance retailer, for resale to households. Offer: 40 units of the Magnifica S ECAM22.110.B at the dealer net price of EUR 299.00 less the 5% volume discount for 25 to 49 units, which gives EUR 284.05 per unit and EUR 11,362.00 in total. Payment: 30 days net. Validity: 30 days. Result: won; the retailer valued the simple service process.
 

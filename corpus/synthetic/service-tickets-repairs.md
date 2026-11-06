@@ -7,8 +7,6 @@ version: 2026-H1
 product_line: Company-wide
 summary: Seven resolved cases that needed a repair, a spare part, a refusal under the warranty policy or a safety escalation.
 ---
-SYNTHETIC DOCUMENT. All tickets are fictional and contain no personal data.
-
 ## TCK-3024: Infuser cracked after being dropped
 Product: Magnifica S ECAM22.110.B, purchased 11 months earlier. Symptom: visible crack in the infuser after it was dropped during cleaning. Decision: accidental damage is excluded from the warranty. Resolution: sold a replacement infuser, fitted by the customer as described in the cleaning section of the manual. Path: spare part, charged.
 

@@ -4,7 +4,7 @@ A working prototype of a desk for sales and service teams with an AI built in. C
 
 **Live demo:** https://rolandberger.o1f.com (login required)
 
-The company is **Norvane**, a fictional European specialist seller and authorised service partner for De'Longhi bean-to-cup coffee machines. It stands in for the client in the brief, and it sells one product family, like a real company would. The product knowledge is **real**: the official, public manuals of three models. Everything else (policies, prices, FAQ, tickets, proposals) is synthetic, fictional and labelled as such. This is an independent prototype, not affiliated with De'Longhi or with Roland Berger.
+The company is **De'Longhi (Demo)**: a fictional sales and service organisation for De'Longhi bean-to-cup coffee machines. It stands in for the client in the brief, and it sells one product family, like a real company would. The product knowledge is **real**: the official, public manuals of three models. Everything else (policies, prices, FAQ, tickets, proposals) is synthetic, written for this demo. None of it is an official De'Longhi document. This is an independent prototype, not affiliated with De'Longhi or with Roland Berger.
 
 | Model | Real public document |
 |---|---|
@@ -21,8 +21,8 @@ Open a ticket on the left. Three things happen on one screen.
 
 | Where | What it does |
 |---|---|
-| **Inbox** (left) | Twelve mock customer emails, ten for service and two for sales. Most ask something the manual answers. Each one shows a short "Demo:" note above the message |
-| **Knowledge base** (right) | **For this ticket** shows the passages that match the email, with the matching words marked. It uses search only, so it spends no AI credit. Ask it anything below. Answers cite their sources, and **Use in reply** copies one into the reply box. **All documents** is the library: filter it, group it by product, and open any document. A passage or a cited source opens the whole document at the right section |
+| **Inbox** (left) | Twelve mock customer emails, ten for service and two for sales. Most ask something the manual answers. |
+| **Knowledge base** (right) | **For this ticket** shows the passages that match the email, with the matching words marked. It uses search only, so it spends no AI credit. Ask it anything below, or pick one of the questions suggested for the open ticket. Answers cite their sources, and **Use in reply** copies one into the reply box. **All documents** is the library: filter it, group it by product, and open any document. A passage or a cited source opens the whole document at the right section |
 | **Resolve with AI** (centre) | Runs the case workflow with every step visible, then stops at **Your approval is needed**. You can edit the draft, approve it or reject it. Approving sends the reply into the ticket (simulated) |
 
 Good tickets to try:
@@ -42,7 +42,7 @@ Good tickets to try:
 | Real manufacturer documents | The five public documents above. A citation names the section and its pages, so a customer can find it in their own copy |
 | Company-wide, synthetic | Customer FAQ, range guide, warranty policy, terms of sale and returns, price list with spare parts, care plans, service procedures, sales playbook, reference proposals, reply templates |
 | Service team only, synthetic | Safety escalation matrix, goodwill limits, two sets of resolved tickets (guided fixes, and repairs and escalations) |
-| Sales team only, synthetic | Discount and price floor policy, supplier rebates |
+| Sales team only, synthetic | Discount and price floor policy, dealer rebates |
 
 The desk runs as the service role. The two sales-only documents are not listed, cannot be opened and are never searched, and the library shows only how many are hidden. The workflow also leaves out the confidential ones by name.
 

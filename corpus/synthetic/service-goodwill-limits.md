@@ -7,8 +7,6 @@ version: 2026-01
 product_line: Company-wide
 summary: Who may approve goodwill, up to what value and for how long after purchase. Internal only.
 ---
-SYNTHETIC DOCUMENT. Fictional internal policy of the fictional company Norvane.
-
 ## 1. Authority limits
 Service agents may waive one diagnostic fee of up to EUR 39 per customer. Team leads may approve goodwill of up to EUR 120 per case. Anything above EUR 120 needs the head of service.
 

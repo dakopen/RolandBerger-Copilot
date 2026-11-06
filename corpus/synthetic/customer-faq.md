@@ -7,7 +7,7 @@ version: 2026-04
 product_line: Company-wide
 summary: Short answers to the questions customers ask most, on orders, returns, warranty and the three coffee machines, with a pointer to the manufacturer's manual.
 ---
-SYNTHETIC DOCUMENT. Fictional FAQ of the fictional company Norvane. Product answers are drawn from the manufacturer's manuals, which take priority.
+Product answers are drawn from the product manuals, which take priority.
 
 ## How long does delivery take?
 Products in stock ship the same day when ordered before 14:00 on a business day. Delivery within the EU is free of charge for orders above EUR 100, and shipping is EUR 6.90 below that.
@@ -16,7 +16,7 @@ Products in stock ship the same day when ordered before 14:00 on a business day.
 Consumers may withdraw from a purchase within 14 days of receiving the product. The machine must be returned complete, with its accessories. Business customers have no right of withdrawal.
 
 ## How long is the warranty?
-Coffee machines are covered for 24 months from the date of purchase. Keep the proof of purchase, because it is required for a claim. The manufacturer may give an additional warranty.
+Coffee machines are covered for 24 months from the date of purchase. Keep the proof of purchase, because it is required for a claim.
 
 ## Can I use my machine in an office, a shop or a hotel?
 No. De'Longhi states that its coffee machines are household appliances only. Use in a staff kitchen, an office, a shop, by clients in a hotel or in a bed and breakfast is outside the warranty.

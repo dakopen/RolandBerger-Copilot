@@ -7,8 +7,6 @@ version: 2026-01
 product_line: Company-wide
 summary: Response times, how to choose a resolution path, what to ask a customer for, returns for repair and rules for replies.
 ---
-SYNTHETIC DOCUMENT. Fictional procedures of the fictional company Norvane.
-
 ## 1. Service levels
 First response to a customer email: within 1 business day. Safety-related cases: within 2 hours during business hours. Standard workshop repair turnaround: 10 business days from receipt of the machine.
 

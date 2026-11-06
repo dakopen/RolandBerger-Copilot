@@ -6,7 +6,6 @@ import type { AnswerResponse, DocumentListResponse, DocumentSummary, RetrievedCh
 import { api, messageOf } from "./api";
 import { PRODUCT_LINE_ORDER, VISIBILITY_LABEL, docTypeLabel } from "./labels";
 import { Highlight, bestExcerpt, keyTerms } from "./text";
-import { EXAMPLE_QUESTIONS } from "./tickets";
 
 export interface QA {
   id: number;
@@ -145,13 +144,15 @@ function Library({ onOpen }: { onOpen: OpenDocument }) {
 
 export function Knowledge(props: {
   ticketText: string;
+  /** Questions that fit the open ticket. */
+  suggestions: string[];
   kb: Kb | undefined;
   asking: boolean;
   onAsk: (question: string) => void;
   onInsert: (text: string) => void;
   onOpen: OpenDocument;
 }) {
-  const { ticketText, kb, asking, onAsk, onInsert, onOpen } = props;
+  const { ticketText, suggestions, kb, asking, onAsk, onInsert, onOpen } = props;
   const [question, setQuestion] = useState("");
   const [tab, setTab] = useState<"ticket" | "library">("ticket");
   const terms = useMemo(() => keyTerms(ticketText), [ticketText]);
@@ -199,7 +200,7 @@ export function Knowledge(props: {
       <form className="ask" onSubmit={(e) => { e.preventDefault(); submit(question); }}>
         {answers.length === 0 && (
           <div className="chips">
-            {EXAMPLE_QUESTIONS.map((q) => <button type="button" key={q} onClick={() => submit(q)} disabled={asking}>{q}</button>)}
+            {suggestions.map((q) => <button type="button" key={q} onClick={() => submit(q)} disabled={asking}>{q}</button>)}
           </div>
         )}
         <div className="ask-row">

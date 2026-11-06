@@ -58,7 +58,7 @@ export function mentionsWearPart(text: string): boolean {
   return matches(WEAR_PART, text);
 }
 
-/** True when an enquiry is for commercial use of a household product, so the sales playbook section on what Norvane does not quote must be in the evidence. */
+/** True when an enquiry is for commercial use of a household product, so the sales playbook section on what we do not quote must be in the evidence. */
 export function mentionsOutOfRangeDuty(text: string): boolean {
   return matches(NON_HOUSEHOLD, text);
 }

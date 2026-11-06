@@ -5,9 +5,9 @@ doc_type: guide
 visibility: all
 version: 2026-04
 product_line: Company-wide
-summary: How the three models in the Norvane range differ, using only what the manufacturer's manuals state, to help choose a model.
+summary: How the three models in the range differ, using only what the manufacturer's manuals state, to help choose a model.
 ---
-SYNTHETIC DOCUMENT. Fictional guide of the fictional company Norvane. Every product fact comes from the manufacturer's manual for that model, and the manual takes priority.
+Every product fact comes from the manufacturer's manual for that model, and the manual takes priority.
 
 ## 1. At a glance
 | | Magnifica S ECAM22.110 | Dinamica ECAM350.25 | Eletta Explore ECAM45X |

@@ -7,7 +7,7 @@ version: 2026-03
 product_line: Company-wide
 summary: What to ask before quoting, where household machines must not be sold, how to choose between the three models and how to structure a proposal.
 ---
-SYNTHETIC DOCUMENT. Fictional playbook of the fictional company Norvane. Product facts must come from the manufacturer's documents.
+Product facts must come from the manufacturer's documents.
 
 ## 1. Qualify before quoting
 Ask these questions before drafting a proposal:
@@ -16,7 +16,7 @@ Ask these questions before drafting a proposal:
 3. Which drinks matter most? Black coffee only, or milk drinks as well?
 4. Does the customer want accessories such as descaler and water softener filters, or a care plan?
 
-## 2. Where Norvane does not quote
+## 2. Where we do not quote
 We do not quote household products for commercial use. The manufacturer designates its coffee machines as household appliances only, not for staff kitchen areas in shops and offices, not for use by clients in hotels, motels and other residential type environments, and not for bed and breakfast environments. Decline these requests, explain the reason from the manufacturer's document and refer the customer to a supplier of professional machines. A reseller that sells to households is fine.
 
 ## 3. Choosing a model

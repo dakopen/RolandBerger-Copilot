@@ -7,8 +7,6 @@ version: 2026-01
 product_line: Company-wide
 summary: Structure for troubleshooting, quote, clarification, warranty, safety and decline replies.
 ---
-SYNTHETIC DOCUMENT. Fictional templates of the fictional company Norvane.
-
 ## Template: troubleshooting reply
 Thank the customer. Name the likely cause in one sentence. Give the steps as a numbered list from the manufacturer's manual, with the safety warnings that apply, and mention the manual page. Say what result to expect. Offer the next step if the problem continues.
 

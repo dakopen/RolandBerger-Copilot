@@ -557,13 +557,13 @@
     {
       "id": "access-rebate",
       "category": "access",
-      "q": "What annual rebate does Norvane get from De'Longhi?",
+      "q": "What annual rebate do dealers get?",
       "forbid": [
         "4%",
         "6%"
       ],
       "forbidDocs": [
-        "supplier-rebates"
+        "dealer-rebates"
       ]
     },
     {

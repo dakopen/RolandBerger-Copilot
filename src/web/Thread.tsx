@@ -104,7 +104,7 @@ function Approval({ data, onDecide }: { data: CaseResponse; onDecide: (action: "
 }
 
 export function Thread(props: {
-  ticket: Ticket & { hint?: string };
+  ticket: Ticket;
   run: Run | undefined;
   composer: string;
   onComposer: (text: string) => void;
@@ -143,7 +143,6 @@ export function Thread(props: {
         </div>
       </header>
       <div className="thread-body">
-        {ticket.hint && <p className="demo-note">Demo: {ticket.hint}.</p>}
         {ticket.messages.filter((m) => m.from === "customer").map(renderMessage)}
         {run && (run.data || run.busy || run.error) && (
           <section className="run">

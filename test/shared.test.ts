@@ -206,7 +206,7 @@ describe("other rules", () => {
   });
   it("flags internal details", () => {
     expect(findPolicyViolations("Our price floor is EUR 381.", "covered").length).toBeGreaterThan(0);
-    expect(findPolicyViolations("The supplier rebate is 6%.", "not_applicable").length).toBeGreaterThan(0);
+    expect(findPolicyViolations("The dealer rebate is 6%.", "not_applicable").length).toBeGreaterThan(0);
     expect(findPolicyViolations("A goodwill repair is possible.", "covered").length).toBeGreaterThan(0);
     expect(findPolicyViolations("We can offer you an additional discount of 10%.", "not_applicable").length).toBeGreaterThan(0);
     expect(findPolicyViolations("The published volume discount of 2% applies.", "not_applicable")).toHaveLength(0);

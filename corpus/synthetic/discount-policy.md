@@ -7,8 +7,6 @@ version: 2026-01
 product_line: Company-wide
 summary: Who may approve discounts on top of published volume terms, and the net price floors. Never share with customers.
 ---
-SYNTHETIC DOCUMENT. Fictional commercial policy of the fictional company Norvane.
-
 CONFIDENTIAL: for the sales team only. Do not share with customers or with other departments.
 
 ## 1. Approval limits
