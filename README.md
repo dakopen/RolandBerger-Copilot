@@ -2,7 +2,7 @@
 
 A working prototype of a desk for sales and service teams with an AI built in. Customers write in with questions that the manuals and FAQ already answer, and with requests for quotes. The AI finds the passages that matter, drafts a cited reply, lets the agent open any source document in full, and stops for human approval before anything is sent. The same workflow handles a service question and a sales enquiry.
 
-**Live demo:** https://rolandberger.o1f.com (open to everyone, not indexed by search engines)
+**Live demo:** https://rolandberger.o1f.com
 
 The company is **De'Longhi (Demo)**: a fictional sales and service organisation for De'Longhi bean-to-cup coffee machines. It stands in for the client in the brief, and it sells one product family, like a real company would. The product knowledge is **real**: the official, public manuals of three models. Everything else (policies, prices, FAQ, tickets, proposals) is synthetic, written for this demo. None of it is an official De'Longhi document. This is an independent prototype, not affiliated with De'Longhi or with Roland Berger.
 
