@@ -1,4 +1,4 @@
-> Out of date. These results are from the earlier coffee machine data set and have not been re-run on the Norvane documents.
+> Out of date. These results are from an earlier data set (a single coffee machine) and have not been re-run on the current documents.
 
 # Evaluation results
 

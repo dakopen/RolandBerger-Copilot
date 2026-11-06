@@ -1,4 +1,193 @@
 {
-  "note": "No public documents are indexed in the current data set. Add entries here, run pnpm corpus:fetch, and each PDF is downloaded, parsed into sections and indexed next to the synthetic documents. Downloaded files stay out of the repository.",
-  "documents": []
+  "note": "Official public manufacturer documents. They are downloaded by script and indexed, not redistributed in this repository. Page ranges select the parts that customers ask about.",
+  "documents": [
+    {
+      "id": "delonghi-manual",
+      "title": "De'Longhi Magnifica S, Instructions for Use",
+      "doc_type": "manual",
+      "productLine": "Coffee machines",
+      "summary": "Setup, descaling, cleaning, grinder adjustment and troubleshooting for the De'Longhi Magnifica S ECAM22.110 bean-to-cup machine.",
+      "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=303066&download=true",
+      "sourceUrl": "https://www.delonghi.com/en/s/ECAM22.110.B",
+      "version": "57132C9061_00_0324",
+      "parser": "manual",
+      "pages": [
+        [
+          7,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "delonghi-safety",
+      "title": "De'Longhi Safety Warnings, Coffee Machines",
+      "doc_type": "safety",
+      "productLine": "Coffee machines",
+      "summary": "The manufacturer's safety warnings for household coffee machines, including the household-use-only rule.",
+      "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=285990&download=true",
+      "sourceUrl": "https://www.delonghi.com/en/s/ECAM22.110.B",
+      "version": "2026-06",
+      "parser": "safety",
+      "pages": [
+        [
+          6,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "delonghi-fiche",
+      "title": "De'Longhi Magnifica S, Product Fiche",
+      "doc_type": "product_sheet",
+      "productLine": "Coffee machines",
+      "summary": "Technical specifications of the Magnifica S: voltage, power, pressure and tank capacity.",
+      "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=346702&download=true",
+      "sourceUrl": "https://www.delonghi.com/en/s/ECAM22.110.B",
+      "version": "2026-04",
+      "parser": "fiche",
+      "pages": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "karcher-k5-manual",
+      "title": "Kärcher K 5 Premium, Operator Manual",
+      "doc_type": "manual",
+      "productLine": "Pressure washers",
+      "summary": "Safety, set-up, operation, shutting down and winter storage, accessories and troubleshooting for the Kärcher K 5 Premium pressure washer (English section).",
+      "url": "https://s1.kaercher-media.com/documents/manuals/raw/000/BTA-5483615-000-01.pdf",
+      "sourceUrl": "https://s1.kaercher-media.com/documents/manuals/raw/000/BTA-5483615-000-01.pdf",
+      "version": "59670290 (2019.06)",
+      "parser": "pages",
+      "window": 2,
+      "outline": false,
+      "pages": [
+        [
+          2,
+          17
+        ]
+      ],
+      "headingStyle": "caps"
+    },
+    {
+      "id": "husqvarna-105-manual",
+      "title": "Husqvarna Automower 105, Operator's Manual",
+      "doc_type": "manual",
+      "productLine": "Robotic lawn mowers",
+      "summary": "Installation of the boundary wire and charging station, operation, maintenance, a symptoms guide, technical data and warranty for the Husqvarna Automower 105.",
+      "url": "https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000091119/doc000217722/OM/WFZ_kR_bgXMahLZJBPY7NkNy6ls",
+      "sourceUrl": "https://www.husqvarna.com/uk/support/",
+      "version": "1142743-26 (2022-03)",
+      "parser": "pages",
+      "window": 1,
+      "outline": true,
+      "pages": [
+        [
+          3,
+          43
+        ]
+      ]
+    },
+    {
+      "id": "avm-7590ax-manual",
+      "title": "AVM FRITZ!Box 7590 AX, Manual",
+      "doc_type": "manual",
+      "productLine": "Routers and Wi-Fi",
+      "summary": "Safety, connecting, LEDs, first configuration, Wi-Fi and mesh, factory reset and the troubleshooting chart for the FRITZ!Box 7590 AX.",
+      "url": "https://assets.avm.de/files/docs/fritzbox/fritzbox-7590-ax-v2/fritzbox-7590-ax-v2_man_en_GB.pdf",
+      "sourceUrl": "https://avm.de/service/manuals/",
+      "version": "FRITZ!OS 7.50",
+      "parser": "pages",
+      "window": 1,
+      "outline": true,
+      "pages": [
+        [
+          9,
+          29
+        ],
+        [
+          30,
+          40
+        ],
+        [
+          54,
+          57
+        ],
+        [
+          64,
+          66
+        ],
+        [
+          88,
+          93
+        ],
+        [
+          182,
+          185
+        ],
+        [
+          194,
+          199
+        ],
+        [
+          209,
+          213
+        ],
+        [
+          220,
+          229
+        ],
+        [
+          278,
+          285
+        ],
+        [
+          289,
+          294
+        ]
+      ]
+    },
+    {
+      "id": "prusa-mk3s-handbook",
+      "title": "Original Prusa i3 MK3S+ Handbook",
+      "doc_type": "manual",
+      "productLine": "3D printers",
+      "summary": "First steps, calibration, printing, materials, maintenance, print problems and error messages for the Original Prusa i3 MK3S+ 3D printer, including its FAQ chapters.",
+      "url": "https://cdn.prusa3d.com/downloads/manual/prusa3d_manual_mk3s_en.pdf",
+      "sourceUrl": "https://help.prusa3d.com/product/mk3s-plus",
+      "version": "MK3S+",
+      "parser": "pages",
+      "window": 1,
+      "outline": false,
+      "pages": [
+        [
+          6,
+          82
+        ]
+      ],
+      "headingStyle": "numbered"
+    },
+    {
+      "id": "bosch-wan-manual",
+      "title": "Bosch Washing Machine WAN Series, Instruction Manual",
+      "doc_type": "manual",
+      "productLine": "Washing machines",
+      "summary": "Safety, installation, daily use, care, cleaning the filter and drain pump, faults and what to do about them for the Bosch WAN series washing machines.",
+      "url": "https://media3.bosch-home.com/Documents/9001179874_B.pdf",
+      "sourceUrl": "https://media3.bosch-home.com/Documents/9001179874_B.pdf",
+      "version": "9001179874 B",
+      "parser": "pages",
+      "window": 2,
+      "outline": false,
+      "pages": [
+        [
+          6,
+          36
+        ]
+      ]
+    }
+  ]
 }

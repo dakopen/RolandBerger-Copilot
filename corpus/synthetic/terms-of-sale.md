@@ -1,34 +1,28 @@
 ---
 id: terms-of-sale
-title: General Terms of Sale
+title: Terms of Sale, Delivery and Returns
 doc_type: policy
 visibility: all
 version: 2026-01
 product_line: Company-wide
-summary: Offer validity, payment, delivery terms, retention of title, price adjustment and liability limits for customer orders.
+summary: Offer validity, payment, delivery, returns and withdrawal for consumers and business customers.
 ---
-SYNTHETIC DOCUMENT. Fictional terms for a prototype. They are not legal advice and describe no real company.
+SYNTHETIC DOCUMENT. Fictional terms of the fictional company Norvane. They are not legal advice.
 
 ## 1. Offers
-An offer is valid for 30 days unless it says otherwise. A contract exists when Norvane confirms the order in writing. Technical data in the data sheets are binding only if the order confirmation repeats them.
+An offer to a business customer is valid for 30 days unless it says otherwise. A contract exists when Norvane confirms the order in writing. Product data come from the manufacturers' documents. Norvane does not give its own technical data.
 
 ## 2. Prices and payment
-Prices are in EUR, exclude VAT and are ex works unless agreed otherwise. Standard payment terms are 30 days net from the invoice date. Orders above EUR 100,000 may be invoiced with a 30% down payment on order confirmation, 60% on delivery and 10% after commissioning.
+Prices are in EUR. Standard payment terms for business customers are 30 days net from the invoice date. Consumers pay at order or on delivery. Orders above EUR 10,000 may be invoiced with a 30% down payment on order confirmation.
 
 ## 3. Delivery
-Delivery terms are FCA (Incoterms 2020) by default. DAP delivery can be quoted, and freight is then charged at cost. Delivery dates are binding only if Norvane has confirmed them in writing. Delays caused by missing customer information or missing permits extend the delivery date.
+Delivery within the EU is free of charge for orders above EUR 100. Below that, shipping is EUR 6.90. Delivery of a washing machine includes carrying it to the room of use but not connecting it. Transport damage must be reported within 5 days of delivery.
 
-## 4. Retention of title
-Norvane keeps the title to the equipment until payment in full. The customer must insure the equipment during that period.
+## 4. Withdrawal and returns for consumers
+A consumer may withdraw from the purchase within 14 days of receiving the product, without giving a reason. The product must be returned complete. A used coffee machine, a pressure washer that has been run with detergent or a router that has been configured can be returned, but the customer is responsible for any loss of value caused by handling that goes beyond what is needed to test it. Business customers have no right of withdrawal.
 
-## 5. Price adjustment
-For deliveries more than 6 months after order confirmation, Norvane may adjust the price if the index price of steel or copper rises by more than 5% against the order date.
+## 5. Intended use
+Household products are sold for household use only, as the manufacturers designate. Norvane does not accept an order for commercial use of a household product.
 
 ## 6. Liability
-Norvane is liable without limit for intent, gross negligence, injury to life, body or health and for liabilities that cannot be limited by law. In other cases liability is limited to the order value of the affected equipment. Norvane is not liable for loss of production, loss of profit or other indirect loss.
-
-## 7. Cancellation
-A customer may cancel a standard stock item up to 10 days before the confirmed delivery date, with a charge of 15% of the order value. Made-to-order items, including the NP-200-X, cannot be cancelled after the order is confirmed.
-
-## 8. Intended use
-Equipment may only be used in the way the product data sheet and manual describe. The customer is responsible for checking that the equipment is suitable for the process, the medium and the site.
+Norvane is liable without limit for intent, gross negligence and injury to life, body or health. In other cases liability is limited to the order value of the affected product.

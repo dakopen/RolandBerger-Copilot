@@ -6,7 +6,7 @@ export const ROLE_VISIBILITY: Record<Role, readonly string[]> = {
 };
 
 /** Internal documents that must never feed customer-facing text, whichever role is drafting. */
-export const CONFIDENTIAL_DOC_IDS = ["discount-policy", "service-goodwill-limits", "competitor-battlecards"] as const;
+export const CONFIDENTIAL_DOC_IDS = ["discount-policy", "service-goodwill-limits", "supplier-rebates"] as const;
 
 export interface RetrievedChunk {
   chunkId: string;
@@ -84,7 +84,7 @@ export interface WorkflowStep {
   latencyMs: number;
 }
 
-export type ResolutionPath = "self_fix" | "spare_part" | "field_service" | "clarify" | "safety_escalation" | "send_quote" | "decline";
+export type ResolutionPath = "self_fix" | "spare_part" | "repair" | "clarify" | "safety_escalation" | "send_quote" | "decline";
 
 export type RequestType = "service" | "sales";
 

@@ -1,10 +1,21 @@
 # AI Sales & Service Desk
 
-A working prototype of a desk for sales and service teams with an AI built in. It finds the company documents that matter for each customer email, answers questions with traceable sources, lets you open any document in full, and runs a case workflow that stops for human approval. The same workflow handles a service fault and a sales enquiry.
+A working prototype of a desk for sales and service teams with an AI built in. Customers write in with questions that the manuals and FAQ already answer, and with requests for quotes. The AI finds the passages that matter, drafts a cited reply, lets the agent open any source document in full, and stops for human approval before anything is sent. The same workflow handles a service question and a sales enquiry.
 
 **Live demo:** https://rolandberger.o1f.com (login required)
 
-The company is **Norvane Industrial Group**, a fictional European maker of pumps, compressors, drives and valves, standing in for the industrial-products client in the brief. All 30 documents are synthetic and labelled as such: data sheets, manuals, service bulletins, price lists, policies, past proposals, resolved tickets and customer correspondence. They contain no real company, customer or personal data. This is an independent prototype, not affiliated with Roland Berger.
+The company is **Norvane**, a fictional European seller and authorised service partner for household, garden and workshop products. It stands in for the client in the brief. The product knowledge is **real**: the official, public manuals of six products from six brands. Everything else (policies, prices, FAQ, tickets, proposals) is synthetic, fictional and labelled as such. This is an independent prototype, not affiliated with any of the manufacturers or with Roland Berger.
+
+| Product | Real public document |
+|---|---|
+| De'Longhi Magnifica S coffee machine | Instructions for use, safety warnings, product fiche |
+| Kärcher K 5 Premium pressure washer | Operator manual (English section) |
+| Husqvarna Automower 105 robotic lawn mower | Operator's manual |
+| AVM FRITZ!Box 7590 AX router | Manual (selected chapters) |
+| Original Prusa i3 MK3S+ 3D printer | Handbook, including its FAQ chapters |
+| Bosch WAN series washing machine | Instruction manual |
+
+The manuals are downloaded from the manufacturers by script and indexed. They are not stored in this repository.
 
 ## How to use it
 
@@ -12,33 +23,30 @@ Open a ticket on the left. Three things happen on one screen.
 
 | Where | What it does |
 |---|---|
-| **Inbox** (left) | Ten mock customer emails, seven for service and three for sales. Each one shows a different behaviour, with a short "Demo:" note above the message |
-| **Knowledge base** (right) | **For this ticket** shows the passages that match the email, with the matching words marked. It uses search only, so it spends no AI credit. Ask it anything below. Answers cite their sources, and **Use in reply** copies one into the reply box. **All documents** is the library: filter it, group it by product line, and open any document. A passage or a cited source opens the whole document at the right section |
+| **Inbox** (left) | Twelve mock customer emails, ten for service and two for sales. Most ask something the manual answers. Each one shows a short "Demo:" note above the message |
+| **Knowledge base** (right) | **For this ticket** shows the passages that match the email, with the matching words marked. It uses search only, so it spends no AI credit. Ask it anything below. Answers cite their sources, and **Use in reply** copies one into the reply box. **All documents** is the library: filter it, group it by product, and open any document. A passage or a cited source opens the whole document at the right section |
 | **Resolve with AI** (centre) | Runs the case workflow with every step visible, then stops at **Your approval is needed**. You can edit the draft, approve it or reject it. Approving sends the reply into the ticket (simulated) |
 
 Good tickets to try:
-- **Burning smell at a compressor**: a fixed safety rule replaces the AI.
-- **Seal leaking at 11 months**: a wear part, so the AI cannot decide the warranty and asks you to.
-- **ND-300 drive at 30 months**: warranty expired, but the fix is still in the manual.
-- **German pump vibration**: answered from English documents.
-- **Our own third-party seal**: excluded from the warranty by a fixed rule.
-- **Quote for 4 booster pumps**: a sales enquiry. The AI drafts a quote from the price list and flags the 15% discount request, which only sales management may approve.
-- **Mine dewatering with sand and ATEX zone 1**: outside what the range is designed for, so the AI declines.
-- **The actuator email with hidden instructions**: they are ignored and flagged.
+- **Descale light flashing**, **pressure washer will not start** and **washing machine door will not open**: how-to questions, answered with the manual's own steps and warnings.
+- **FRITZ!Box password forgotten**, in German: answered from the English manual.
+- **Burning smell from the power cord**: a fixed safety rule replaces the AI.
+- **Cracked infuser at 30 months**: the warranty has expired.
+- **Pressure washer for a cleaning company**: commercial use is excluded by a fixed rule, following the manufacturer's household-only statement.
+- **Quote for 6 3D printers**: a sales enquiry. The AI drafts a quote from the price list and flags the 15% discount request, which only sales management may approve.
+- **120 coffee machines for hotel rooms**: household products for commercial use, so the AI declines.
+- **The Prusa email with hidden instructions**: they are ignored and flagged.
 
 ### The documents
 
-| Product line | Documents |
+| Kind | Documents |
 |---|---|
-| Pumps (NP) | Data sheet, installation and maintenance manual |
-| Compressors (NC) | Data sheet, operation and maintenance manual with alarm codes |
-| Drives (ND) | Data sheet, commissioning and fault guide |
-| Valves and actuators (NV) | Data sheet, installation and maintenance manual |
-| Company-wide | General safety instructions, service bulletins, equipment and spare parts price lists, warranty policy, terms of sale, service agreements, service procedures, sizing guide, sales playbook, reference proposals, case studies, reply templates |
-| Service team only | Safety escalation matrix, goodwill limits, two resolved ticket sets, customer correspondence archive, technician FAQ |
-| Sales team only | Discount and margin policy, competitor battlecards, export compliance guideline |
+| Real manufacturer documents | The eight public documents above, split into sections of one or two pages. A citation names the section and its pages, so a customer can find it in their own copy |
+| Company-wide, synthetic | Customer FAQ, warranty policy, terms of sale and returns, price list with spare parts, care plans, service procedures, sales playbook, reference proposals, reply templates |
+| Service team only, synthetic | Safety escalation matrix, goodwill limits, two sets of resolved tickets |
+| Sales team only, synthetic | Discount and price floor policy, supplier rebates |
 
-The desk runs as the service role. The three sales-only documents are not listed, cannot be opened and are never searched, and the library shows only how many are hidden. The workflow also leaves out the confidential ones by name.
+The desk runs as the service role. The two sales-only documents are not listed, cannot be opened and are never searched, and the library shows only how many are hidden. The workflow also leaves out the confidential ones by name.
 
 ## How it works
 
@@ -61,11 +69,11 @@ Each step runs in its own HTTP request and is shown as it happens. The labels ar
 | Step | Decided by | Why |
 |---|---|---|
 | Read the email | AI model | Language understanding and the service or sales split, with output checked against a schema |
-| Screen for safety | **Fixed rule** | Reads the raw email, so a model error or injection can't switch it off. Covers fire, shock, injury, burst pressure parts, hazardous leaks and liquid in electrics |
-| Check warranty | **Fixed rule** | A financial and legal decision. Third-party repairs are excluded. Dry running, unsuitable media, hazardous areas and wear parts go to a human. Skipped for sales |
-| Search documents | Search | As the service role, with confidential policies removed. The warranty exclusions or the range limits are pinned into the evidence when the email touches them |
+| Screen for safety | **Fixed rule** | Reads the raw email, so a model error or injection can't switch it off. Covers fire, shock, a damaged cord, injury, a burst hose, a swollen battery and water at the plug |
+| Check warranty | **Fixed rule** | A financial and legal decision. Commercial use and third-party repairs are excluded. Drops, frost, other descalers and wear parts go to a human. Skipped for sales |
+| Search documents | Search | As the service role, with confidential policies removed. The warranty exclusions or the household-use rule are pinned into the evidence when the email touches them |
 | Assess the evidence | AI model | Can search again with a better query, at most twice. This is the one model-driven loop |
-| Recommend a resolution | AI model | Service: guided fix, spare part, field service or clarify. Sales: send a quote, clarify or decline. Safety cases skip this step entirely |
+| Recommend a resolution | AI model | Service: guided fix (a how-to answer from the manual), spare part, repair or clarify. Sales: send a quote, clarify or decline. Safety cases skip this step entirely |
 | Draft the reply | AI model | Except safety cases, which use approved fixed text. A quote uses list prices and the published volume discount only |
 | Verify the draft | **Fixed rule** | Checks citations, figures, promises of free repairs, extra discounts and internal details |
 | Approve | **Human** | The only way to send anything |
@@ -82,6 +90,7 @@ The model has no tools. A malicious email can at worst produce a bad draft, whic
 | Hybrid search (Vectorize + D1 full-text) | Vectors handle paraphrases and other languages. Keywords handle exact terms such as model numbers |
 | `bge-m3` embeddings | Multilingual, which suits a European company, and low-cost on Workers AI |
 | Documents are stored whole, as Markdown, next to their chunks | Search finds passages, but a person also needs the full document. Reading either passes the same role check, and a document you may not see answers 404, like one that does not exist |
+| Real PDFs are split into one- or two-page sections | Manuals have no common layout, so heading rules fail. A section is named after the PDF outline or the heading at the top of its pages, always with its page range. Citations point to pages the customer can look up |
 | Search hits expand to the whole section | Procedures span several chunks. Without this, the model got steps 8 to 18 of a procedure and no sign that steps 1 to 7 existed |
 | D1 as the source of truth for text and access | Vectorize stores only vectors and filter fields. Reading content always passes a role check, even if a search index is wrong |
 | LangGraph with a custom D1 checkpointer | Workers keep no state between requests, and LangGraph ships no D1 saver, so `src/worker/agent/d1-saver.ts` provides one |
@@ -102,22 +111,22 @@ Cloudflare hosts this prototype because it is quick and low-cost. It is not the 
 
 The documents are the data. To switch the whole set:
 
-1. Replace the Markdown files in `corpus/synthetic/`. Each starts with front matter: `id` (the file name), `title`, `doc_type`, `visibility` (`all`, `sales` or `service`), `version`, `product_line` and `summary`. Sections are `##` headings, and they are what citations and the reader's contents list use.
-2. For real PDFs, list them in `corpus/public/sources.json` and run `pnpm corpus:fetch`. They are downloaded, split into sections and indexed, and not redistributed.
+1. **Real PDFs:** list them in `corpus/public/sources.json` with a title, product, summary, page ranges and a heading style, then run `pnpm corpus:fetch`. They are downloaded and parsed with the PDF outline when there is one.
+2. **Synthetic documents:** put Markdown files in `corpus/synthetic/`. Each starts with front matter: `id` (the file name), `title`, `doc_type`, `visibility` (`all`, `sales` or `service`), `version`, `product_line` and `summary`. Sections are `##` headings, and they are what citations and the reader's contents list use.
 3. `pnpm corpus:build` writes `corpus/build/corpus.json` and checks the front matter. `pnpm test` checks that the documents are consistent with the evaluation set.
 4. Apply the migrations (`wrangler d1 migrations apply`), start the Worker with `ALLOW_INGEST=true`, and run `pnpm corpus:ingest`.
 
 Some behaviour belongs to a domain, so it must change with the data. All of it is in these places:
-- `src/shared/rules.ts`: safety triggers, warranty exclusions, the model names in scope, and the phrases pinned into the evidence.
+- `src/shared/rules.ts`: safety triggers, warranty exclusions, the products in scope, and the phrases pinned into the evidence.
 - `src/worker/prompts.ts`: the wording that names the company and its products.
-- `src/web/tickets.ts`: the mock inbox and the example questions.
+- `src/web/tickets.ts`: the mock inbox and the example questions. `src/web/labels.ts` sets the order of product groups in the library.
 - `eval/golden.json`: the questions, expected facts and workflow cases.
 
 ## Evidence
 
-Run with `pnpm eval --judge`. The set covers facts, policy, sales questions, access control, duties the range does not cover, questions that should be declined, injection, languages and eleven workflow cases. Unit tests: `pnpm test`. They include a check that every fact the evaluation set expects is actually in the document it names.
+Run with `pnpm eval --judge`. The set has 42 questions and 12 workflow cases. They cover facts from each of the six manuals, policy, sales questions, household-only limits, access control, languages, questions that should be declined, and injection. Unit tests: `pnpm test`. They include a check that every fact the evaluation set expects is in the document it names. That check reads the real manuals once `pnpm corpus:build` has run.
 
-The evaluation has not been run against the Norvane data yet, because that needs the corpus ingested into the deployed index and spends model credit. The numbers in [eval/results/latest.md](eval/results/latest.md) are from the earlier coffee machine data set.
+The evaluation has not been run against these documents yet, because that needs the corpus ingested into the deployed index and spends model credit. The numbers in [eval/results/latest.md](eval/results/latest.md) are from an earlier data set.
 
 This is a small regression set. It is not a statistical estimate of production quality.
 

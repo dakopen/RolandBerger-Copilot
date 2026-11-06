@@ -35,9 +35,9 @@ const ExtractSchema = z.object({
   product_model: z.string().nullable(),
   request_summary: z.string(),
   search_query: z.string(),
-  delivery_date: z.string().nullable(),
-  delivery_months_ago: z.number().nullable(),
-  application: z.enum(["standard", "hazardous_area", "abrasive_or_corrosive", "unknown"]),
+  purchase_date: z.string().nullable(),
+  purchase_months_ago: z.number().nullable(),
+  usage_context: z.enum(["household", "commercial", "unknown"]),
   language: z.string(),
 });
 
@@ -48,7 +48,7 @@ const AssessSchema = z.object({
 });
 
 const DecideSchema = z.object({
-  path: z.enum(["self_fix", "spare_part", "field_service", "clarify"]),
+  path: z.enum(["self_fix", "spare_part", "repair", "clarify"]),
   rationale: z.string(),
   confidence: z.enum(["low", "medium", "high"]),
 });
@@ -89,8 +89,8 @@ export const CaseState = Annotation.Root({
 
 type State = typeof CaseState.State;
 
-/** The model's reading of the application can only widen what the rules look for, never narrow it. */
-const APPLICATION_TERMS: Partial<Record<string, string>> = { hazardous_area: "ATEX zone", abrasive_or_corrosive: "abrasive" };
+/** The model's reading of the use can only widen what the rules look for, never narrow it. */
+const USAGE_TERMS: Partial<Record<string, string>> = { commercial: "commercial use" };
 
 const isSales = (state: State) => state.extraction?.request_type === "sales";
 
@@ -157,9 +157,9 @@ export function buildCaseGraph(ctx: LlmContext) {
             `Type: ${data.request_type === "sales" ? "sales enquiry" : "service case"}`,
             `Model: ${data.product_model ?? "not stated"}`,
             ...(data.request_type === "service"
-              ? [`Delivered: ${data.delivery_date ?? (data.delivery_months_ago !== null ? `about ${data.delivery_months_ago} months ago` : "not stated")}`]
+              ? [`Purchased: ${data.purchase_date ?? (data.purchase_months_ago !== null ? `about ${data.purchase_months_ago} months ago` : "not stated")}`]
               : []),
-            `Application: ${data.application.replace(/_/g, " ")}`,
+            `Used in: ${data.usage_context}`,
             `Language: ${data.language}`,
           ]),
         ],
@@ -187,11 +187,11 @@ export function buildCaseGraph(ctx: LlmContext) {
         return { warranty, steps: [step("check_warranty", "rule", start, "Not applicable: this is a sales enquiry")] };
       }
       // The model's reading can only widen the exclusion. The rule still reads the raw email, so the model cannot remove it.
-      const applicationTerm = extraction ? APPLICATION_TERMS[extraction.application] : undefined;
+      const usageTerm = extraction ? USAGE_TERMS[extraction.usage_context] : undefined;
       const warranty = checkWarranty({
-        emailText: applicationTerm ? `${state.email}\n${applicationTerm}` : state.email,
-        purchaseDate: extraction?.delivery_date ?? null,
-        purchaseMonthsAgo: extraction?.delivery_months_ago ?? null,
+        emailText: usageTerm ? `${state.email}\n${usageTerm}` : state.email,
+        purchaseDate: extraction?.purchase_date ?? null,
+        purchaseMonthsAgo: extraction?.purchase_months_ago ?? null,
         today: new Date(),
       });
       return { warranty, steps: [step("check_warranty", "rule", start, `Warranty status: ${warranty.status}`, warranty.reasons)] };
@@ -259,7 +259,7 @@ export function buildCaseGraph(ctx: LlmContext) {
       if (state.safetyTriggers.length > 0) {
         return {
           path: "safety_escalation" as const,
-          rationale: `Fixed rule: ${state.safetyTriggers.join(", ")}. Safety cases go straight to the safety desk.`,
+          rationale: `Fixed rule: ${state.safetyTriggers.join(", ")}. Safety cases go straight to the product safety desk.`,
           steps: [step("decide_action", "rule", start, "Safety escalation (fixed rule, no model used)")],
         };
       }

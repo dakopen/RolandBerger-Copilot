@@ -14,6 +14,6 @@ node -e '
   echo "Downloading $id"
   curl -sSL --fail -A "Mozilla/5.0 (copilot-prototype corpus fetch)" -o "$RAW/$id/source.pdf" "$url"
   # Run from outside the download folder, in isolated mode, so nothing in that folder can be imported.
-  (cd "$ROOT/scripts" && uv run --quiet --no-project --with pypdf --with fonttools \
+  (cd "$ROOT/scripts" && uv run --quiet --no-project --with pypdf --with fonttools --with cryptography \
     python -I "$ROOT/scripts/extract_pdf.py" "$RAW/$id/source.pdf" "$RAW/$id/pages.json" 2>/dev/null)
 done

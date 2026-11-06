@@ -13,9 +13,9 @@ export interface Run {
 
 const KIND_LABEL: Record<StepKind, string> = { llm: "AI", rule: "Fixed rule", search: "Search", human: "Human", action: "Action" };
 const PATH_LABEL: Record<string, string> = {
-  self_fix: "Guided fix by the customer's qualified staff",
+  self_fix: "Guided fix: the customer follows the manual",
   spare_part: "Spare part",
-  field_service: "Field service visit",
+  repair: "Repair or service visit",
   clarify: "Ask the customer for more information",
   safety_escalation: "Safety escalation",
   send_quote: "Send a quote",

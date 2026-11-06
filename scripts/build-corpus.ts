@@ -1,9 +1,21 @@
-// Builds corpus/build/corpus.json from the synthetic Markdown files and any public PDFs listed in sources.json.
-// Public documents are fetched by script and not redistributed, so the output is gitignored and regenerated.
+// Builds corpus/build/corpus.json from the public PDFs listed in sources.json and the synthetic Markdown files.
+// The output contains manufacturer text, so it is gitignored and regenerated from official sources.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chunkDocument, splitIntoSections, splitMarkdownSections, type Chunk, type Section, type Visibility } from "../src/shared/chunking";
+import {
+  chunkDocument,
+  englishSafetyPages,
+  parseFicheEnglish,
+  splitIntoPageWindows,
+  splitIntoSections,
+  splitMarkdownSections,
+  type Chunk,
+  type HeadingStyle,
+  type OutlineEntry,
+  type Section,
+  type Visibility,
+} from "../src/shared/chunking";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -24,36 +36,69 @@ interface DocumentRecord {
 const documents: DocumentRecord[] = [];
 const chunks: Chunk[] = [];
 
-/** Turns parsed PDF sections back into Markdown, with the page of each section noted. */
+/** Escapes characters that Markdown would read as formatting, since PDF text is plain text. */
+const escapeMd = (line: string) => line.replace(/([\\`*_{}\[\]<>#|~])/g, "\\$1").replace(/^(\d+)\./, "$1\\.").replace(/^([+-])\s/, "\\$1 ");
+
+/** Turns parsed PDF sections back into Markdown. Line breaks are kept, because PDF tables and steps depend on them. */
 function sectionsToMarkdown(sections: Section[]): string {
   return sections
     .map((s) => {
       const first = s.lines[0]?.page;
       const last = s.lines.at(-1)?.page;
-      const pages = first ? ` (p. ${first}${last && last !== first ? `-${last}` : ""})` : "";
-      return `## ${s.section}${pages}\n\n${s.lines.map((l) => l.text).join("\n")}`;
+      const named = /\(p\. [\d-]+\)$/.test(s.section);
+      const pages = first && !named ? ` (p. ${first}${last && last !== first ? `-${last}` : ""})` : "";
+      return `## ${s.section}${pages}\n\n${s.lines.map((l) => escapeMd(l.text)).join("  \n")}`;
     })
     .join("\n\n");
 }
 
-// Public documents. The list is empty in the current data set, but the pipeline is kept so real manuals can be added.
+// Public documents: official manufacturer PDFs, fetched by script and not redistributed.
 const sourcesPath = join(ROOT, "corpus/public/sources.json");
-const sources = JSON.parse(readFileSync(sourcesPath, "utf8")) as {
-  documents: { id: string; title: string; doc_type: string; url: string; version: string; productLine: string; summary: string; pages: [number, number] }[];
-  supportPage?: string;
+type Source = {
+  id: string;
+  title: string;
+  doc_type: string;
+  url: string;
+  sourceUrl: string;
+  version: string;
+  productLine: string;
+  summary: string;
+  parser: "manual" | "safety" | "fiche" | "pages";
+  pages: [number, number][];
+  window?: number;
+  outline?: boolean;
+  headingStyle?: HeadingStyle;
 };
+const sources = JSON.parse(readFileSync(sourcesPath, "utf8")) as { documents: Source[] };
 for (const d of sources.documents) {
   const rawPath = join(ROOT, `corpus/public/raw/${d.id}/pages.json`);
   if (!existsSync(rawPath)) throw new Error(`${d.id}: run pnpm corpus:fetch first`);
-  const { pages } = JSON.parse(readFileSync(rawPath, "utf8")) as { pages: { page: number; text: string }[] };
-  const sections = splitIntoSections(pages.filter((p) => p.page >= d.pages[0] && p.page <= d.pages[1]));
+  const raw = JSON.parse(readFileSync(rawPath, "utf8")) as { pages: { page: number; text: string }[]; outline?: OutlineEntry[] };
+  const inRange = (range: [number, number]) => raw.pages.filter((p) => p.page >= range[0] && p.page <= range[1]);
+
+  const sections: Section[] = [];
+  for (const range of d.pages) {
+    const pages = inRange(range);
+    if (d.parser === "fiche") {
+      const specs = parseFicheEnglish(pages[0]?.text ?? "");
+      sections.push({ section: "Technical specifications", lines: specs.map((text) => ({ page: range[0], text })) });
+    } else if (d.parser === "safety") {
+      sections.push(...splitIntoSections(englishSafetyPages(pages)));
+    } else if (d.parser === "manual") {
+      sections.push(...splitIntoSections(pages));
+    } else {
+      sections.push(...splitIntoPageWindows(pages, { window: d.window, outline: d.outline ? raw.outline : [], headingStyle: d.headingStyle }));
+    }
+  }
+  if (sections.length === 0) throw new Error(`${d.id}: no text found in the selected pages`);
+
   documents.push({
     docId: d.id,
     title: d.title,
     docType: d.doc_type,
     origin: "public",
     visibility: "all",
-    sourceUrl: sources.supportPage ?? d.url,
+    sourceUrl: d.sourceUrl,
     version: d.version,
     productLine: d.productLine,
     summary: d.summary,

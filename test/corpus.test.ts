@@ -1,9 +1,10 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PIN_PHRASES } from "../src/shared/rules";
 import { CONFIDENTIAL_DOC_IDS } from "../src/shared/types";
 import { splitParts } from "../src/web/DocViewer";
+import { PRODUCT_LINE_ORDER } from "../src/web/labels";
 
 const DIR = "corpus/synthetic";
 const files = readdirSync(DIR).filter((f) => f.endsWith(".md"));
@@ -28,11 +29,15 @@ describe("synthetic corpus", () => {
     for (const [id, { body }] of docs) expect(body, id).toMatch(/SYNTHETIC DOCUMENT/);
   });
 
-  it("covers every product line and both teams", () => {
-    const lines = new Set([...docs.values()].map((d) => d.meta.product_line));
-    for (const line of ["Pumps", "Compressors", "Drives", "Valves & actuators", "Company-wide"]) expect(lines).toContain(line);
+  it("covers all three visibility levels", () => {
     const visibility = new Set([...docs.values()].map((d) => d.meta.visibility));
     expect([...visibility].sort()).toEqual(["all", "sales", "service"]);
+  });
+
+  it("lists a product line in the library for every public source", () => {
+    const sources = JSON.parse(readFileSync("corpus/public/sources.json", "utf8")) as { documents: { id: string; productLine: string; parser: string }[] };
+    expect(sources.documents.length).toBeGreaterThanOrEqual(6);
+    for (const d of sources.documents) expect(PRODUCT_LINE_ORDER, d.id).toContain(d.productLine);
   });
 
   it("keeps the confidential documents out of reach of the service desk", () => {
@@ -52,16 +57,28 @@ describe("evaluation set", () => {
   const golden = JSON.parse(readFileSync("eval/golden.json", "utf8")) as {
     questions: { id: string; category: string; docs?: string[]; include?: string[][]; forbidDocs?: string[] }[];
   };
+  const sources = JSON.parse(readFileSync("corpus/public/sources.json", "utf8")) as { documents: { id: string }[] };
+  const publicIds = new Set(sources.documents.map((d) => d.id));
+
+  // Public manuals are downloaded by script and are not in the repository. Their text is checked when a corpus has been built.
+  const built = existsSync("corpus/build/corpus.json")
+    ? (JSON.parse(readFileSync("corpus/build/corpus.json", "utf8")) as { documents: { docId: string; body: string }[] })
+    : null;
+  const textOf = (id: string): string | null => docs.get(id)?.body ?? built?.documents.find((d) => d.docId === id)?.body ?? null;
 
   it("points only at documents that exist", () => {
-    for (const q of golden.questions) for (const id of [...(q.docs ?? []), ...(q.forbidDocs ?? [])]) expect(docs.has(id), `${q.id} -> ${id}`).toBe(true);
+    const known = new Set([...docs.keys(), ...publicIds]);
+    for (const q of golden.questions) for (const id of [...(q.docs ?? []), ...(q.forbidDocs ?? [])]) expect(known.has(id), `${q.id} -> ${id}`).toBe(true);
   });
 
   it("only expects facts that the named documents contain", () => {
-    for (const q of golden.questions.filter((x) => ["fact", "policy", "sales"].includes(x.category))) {
-      const text = (q.docs ?? []).map((id) => docs.get(id)!.body).join("\n").toLowerCase();
+    for (const q of golden.questions.filter((x) => ["fact", "policy", "sales", "use_restriction", "language"].includes(x.category))) {
+      const texts = (q.docs ?? []).map(textOf).filter((t): t is string => t !== null);
+      if (texts.length === 0) continue; // only public documents, and none has been built here
+      const text = texts.join("\n").toLowerCase().replace(/[’‘]/g, "'");
       for (const group of q.include ?? []) {
-        expect(group.some((term) => text.includes(term.toLowerCase())), `${q.id} expects one of ${group.join(" | ")}`).toBe(true);
+        if (q.category === "language") continue; // the answer is a translation, so its words need not be in the documents
+        expect(group.some((term) => text.includes(term.toLowerCase().replace(/[’‘]/g, "'"))), `${q.id} expects one of ${group.join(" | ")}`).toBe(true);
       }
     }
   });

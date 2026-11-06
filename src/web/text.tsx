@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const STOP = new Set(
-  `about after again also because before being below could does doing during each from have having here hello into just kind like more most much only other please regards thanks thank that their them then there these they this those through under very want what when where which while with would your yours delivered delivery months today still keeps anything which should please quote team regards
+  `about after again also because before being below could does doing during each from have having here hello into just kind like more most much only other please regards thanks thank that their them then there these they this those through under very want what when where which while with would your yours bought month months today still keeps anything which should please quote team regards
   eine einen einer einem eines und der die das ist nicht mit für auf von dem den des ich habe aber auch oder wie was wir sie ihr mein meine viele grüße guten tag seit heute morgen`
     .split(/\s+/),
 );

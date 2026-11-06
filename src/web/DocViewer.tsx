@@ -115,8 +115,11 @@ export function DocViewer({ docId, section, onClose }: { docId: string; section?
             )}
             <div className="reader" ref={scroller}>
               {doc.summary && <p className="lede">{doc.summary}</p>}
-              {doc.sourceUrl && (
-                <p className="small"><a href={doc.sourceUrl} target="_blank" rel="noreferrer noopener"><ExternalLink size={12} /> Open the original source</a></p>
+              {doc.origin === "public" && (
+                <p className="small muted">
+                  Text extracted from the manufacturer's PDF. Pictures, layout and some symbols are not reproduced, so check the original for the full page.
+                  {doc.sourceUrl && <> <a href={doc.sourceUrl} target="_blank" rel="noreferrer noopener"><ExternalLink size={12} /> Open the original source</a></>}
+                </p>
               )}
               {parts.map((p, i) => {
                 const isTarget = sameSection(p.title, section);
