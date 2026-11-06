@@ -96,7 +96,7 @@ export function App() {
       <header className="topbar">
         <span className="brand"><Headset size={18} /> Service Desk</span>
         <span className="product" title="Demo data. Nothing is sent to customers.">
-          <Coffee size={16} /> De'Longhi Magnifica S coffee machine <span className="muted small">· Demo data</span>
+          <Coffee size={16} /> De'Longhi Magnifica S coffee machine (demo)
         </span>
       </header>
       <div className="layout">
