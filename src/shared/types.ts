@@ -125,6 +125,46 @@ export interface CaseResponse {
   outcome: { result: string; finalReply?: string; edited?: boolean; reason?: string } | null;
 }
 
+/** One logged event as the statistics view shows it. Text was redacted when written, and the user is not included. */
+export interface TelemetryEvent {
+  traceId: string;
+  ts: string;
+  kind: string;
+  outcome: string | null;
+  model: string | null;
+  promptVersion: string | null;
+  latencyMs: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  errorCode: string | null;
+  redactions: number;
+  prompt: string | null;
+  response: string | null;
+  sources: string[];
+}
+
+export interface TelemetryResponse {
+  totals: {
+    answers: number;
+    abstained: number;
+    errors: number;
+    llmCalls: number;
+    inputTokens: number;
+    outputTokens: number;
+    estCostUsd: number;
+    redactions: number;
+    avgAnswerMs: number | null;
+  };
+  feedback: { up: number; down: number };
+  promptVersions: { version: string; uses: number }[];
+  /** Workflow decisions by outcome, such as approved, approved_with_edits and rejected. */
+  decisions: Record<string, number>;
+  /** Workflow cases by status. */
+  cases: Record<string, number>;
+  usage: { today: number; cap: number };
+  events: TelemetryEvent[];
+}
+
 export const NODE_LABELS: Record<string, string> = {
   parse_email: "Read the customer email",
   safety_screen: "Screen for safety issues",

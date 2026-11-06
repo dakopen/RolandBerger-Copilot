@@ -2,6 +2,7 @@ import { AlertTriangle, Check, Loader2, Send, ShieldAlert, Sparkles } from "luci
 import { useEffect, useRef, useState } from "react";
 import { stripCitations } from "../shared/grounding";
 import { NODE_LABELS, type CaseResponse, type StepKind } from "../shared/types";
+import { Feedback } from "./Feedback";
 import { initials } from "./text";
 import type { Ticket } from "./tickets";
 
@@ -152,6 +153,7 @@ export function Thread(props: {
             {waiting && run.data && <Approval key={run.data.caseId} data={run.data} onDecide={onDecide} />}
             {status === "completed" && <p className="done"><Check size={14} /> Approved. The reply was sent (simulated).</p>}
             {status === "rejected" && <p className="done">Rejected. Nothing was sent.</p>}
+            {run.data && (waiting || status === "completed" || status === "rejected") && <Feedback key={run.data.caseId} traceId={run.data.caseId} label="Was the AI draft useful?" />}
           </section>
         )}
         {/* Replies come after the workflow card that produced them. */}

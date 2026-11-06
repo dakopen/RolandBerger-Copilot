@@ -1,9 +1,10 @@
-import { Factory, Headset } from "lucide-react";
+import { BarChart3, Factory, Headset } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnswerResponse, CaseResponse, RetrievedChunk } from "../shared/types";
 import { api, messageOf } from "./api";
 import { DocViewer } from "./DocViewer";
 import { Knowledge, type Kb, type QA } from "./Knowledge";
+import { Stats } from "./Stats";
 import { Thread, type Run } from "./Thread";
 import { TicketList } from "./TicketList";
 import { TICKETS } from "./tickets";
@@ -18,6 +19,7 @@ export function App() {
   const [kbs, setKbs] = useState<Record<string, Kb>>({});
   const [composers, setComposers] = useState<Record<string, string>>({});
   const [asking, setAsking] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const [viewer, setViewer] = useState<{ docId: string; section?: string } | null>(null);
   const openDocument = useCallback((docId: string, section?: string) => setViewer({ docId, section }), []);
   const closeDocument = useCallback(() => setViewer(null), []);
@@ -99,8 +101,13 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <span className="brand"><Headset size={18} /> Sales &amp; Service Desk</span>
-        <span className="product" title="A demo with fictional company data. Nothing is sent to customers.">
-          <Factory size={16} /> De'Longhi (Demo)
+        <span className="topbar-right">
+          <span className="product" title="A demo with fictional company data. Nothing is sent to customers.">
+            <Factory size={16} /> De'Longhi (Demo)
+          </span>
+          <button className="topbar-btn" onClick={() => setStatsOpen(true)} aria-label="Usage and quality statistics" title="Usage and quality statistics">
+            <BarChart3 size={17} />
+          </button>
         </span>
       </header>
       <div className="layout">
@@ -124,6 +131,7 @@ export function App() {
           onOpen={openDocument}
         />
       </div>
+      {statsOpen && <Stats onClose={() => setStatsOpen(false)} />}
       {viewer && <DocViewer docId={viewer.docId} section={viewer.section} onClose={closeDocument} />}
     </div>
   );

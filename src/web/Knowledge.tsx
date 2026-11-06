@@ -4,6 +4,7 @@ import Markdown from "react-markdown";
 import { stripCitations } from "../shared/grounding";
 import type { AnswerResponse, DocumentListResponse, DocumentSummary, RetrievedChunk } from "../shared/types";
 import { api, messageOf } from "./api";
+import { Feedback } from "./Feedback";
 import { PRODUCT_LINE_ORDER, VISIBILITY_LABEL, docTypeLabel } from "./labels";
 import { Highlight, bestExcerpt, keyTerms } from "./text";
 
@@ -69,6 +70,7 @@ function Answer({ qa, canInsert, onInsert, onOpen }: { qa: QA; canInsert: boolea
           {a.status === "answered" && canInsert && (
             <button className="link" onClick={() => onInsert(stripCitations(a.answer).replace(/\*\*/g, ""))}><Quote size={12} /> Use in reply</button>
           )}
+          <Feedback traceId={a.traceId} />
         </div>
       )}
     </div>

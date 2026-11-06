@@ -103,6 +103,8 @@ Cloudflare hosts this prototype because it is quick and low-cost. It is not the 
 | `GET /api/documents/:id` | One whole document as Markdown. 404 if the role may not see it |
 | `POST /api/search` | Passages relevant to a ticket. No model call |
 | `POST /api/ask` | A cited answer to a question |
+| `POST /api/feedback` | A thumbs up or down for an answer or a workflow draft, stored against its trace |
+| `GET /api/telemetry` | Totals, prompt versions, workflow outcomes and the latest redacted events, for the statistics window |
 | `POST /api/cases`, `/api/cases/:id/step`, `/api/cases/:id/decision` | The workflow: start, run one step, approve or reject |
 
 ## Using your own data
@@ -135,7 +137,9 @@ This is a small regression set. It is not a statistical estimate of production q
 | Questions over product and service documents, with citations | Knowledge base: **Ask**, with numbered sources that open the document |
 | A sales or customer-service response draft | The workflow's reply, for both service cases and sales enquiries |
 | One agentic workflow with visible steps and a human checkpoint | **Resolve with AI**, which always stops at the approval |
-| Telemetry without sensitive data | Prompts, answers, retrieved sources, workflow steps and errors are stored redacted, with users as a salted hash |
+| Telemetry without sensitive data | Prompts, answers, retrieved sources, user feedback, workflow steps and errors are stored redacted, with users as a salted hash. The chart icon in the top bar shows them |
 | Access control and confidentiality | The demo is open, with one fixed service role and daily request caps. `AUTH_MODE=access` switches on Cloudflare Access login for a real rollout. Role filter on every search and read, confidential documents excluded from drafts, raw emails deleted at close |
 
-Not in the interface: a thumbs up or down on an answer. The feedback table exists in the schema, but the route and buttons were removed in the helpdesk rebuild.
+**Statistics:** the small chart icon in the top bar opens usage and quality numbers: questions answered, how often the AI declined to guess, answer time, thumbs up and down, workflow cases and how many drafts were approved, errors, model calls against the daily cap, tokens and estimated cost, prompt versions in use, and the latest events with their redacted prompt, response and retrieved sources.
+
+**Feedback:** every answer and every workflow draft has a thumbs up and down.

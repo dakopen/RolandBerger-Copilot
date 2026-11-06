@@ -195,3 +195,31 @@ details summary { font-size: 12px; color: var(--muted); cursor: pointer; }
   .col { border-right: 0; border-bottom: 1px solid var(--line); }
   .list ul, .thread-body, .kb-body { max-height: 60vh; }
 }
+
+/* Statistics */
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.topbar-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; color: #cfcfcf; cursor: pointer; }
+.topbar-btn:hover { background: #333; color: #fff; }
+.viewer.stats { width: min(900px, 100%); }
+.stats-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; background: var(--panel); }
+.tile strong { font-size: 22px; line-height: 1.2; }
+.versions { margin: 0; }
+.events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.events li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.events summary { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+.events .kind { flex: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.events .kind-error { text-decoration: underline; }
+.events .ev-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.events .ev-meta { flex: none; }
+.ev-detail { margin: 8px 0 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 12px; font-size: 13px; }
+.ev-detail dt { color: var(--muted); }
+.ev-detail dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Feedback */
+.feedback { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
+.thumb { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+.thumb:hover:not(:disabled) { background: var(--panel); }
+.thumb:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (max-width: 720px) { .ev-detail { grid-template-columns: 1fr; } }
