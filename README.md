@@ -93,7 +93,7 @@ The model has no tools. A malicious email can at worst produce a bad draft, whic
 | D1 as the source of truth for text and access | Vectorize stores only vectors and filter fields. Reading content always passes a role check, even if a search index is wrong |
 | LangGraph with a custom D1 checkpointer | Workers keep no state between requests, and LangGraph ships no D1 saver, so `src/worker/agent/d1-saver.ts` provides one |
 
-Cloudflare hosts this prototype because it is quick and low-cost. It is not the proposed production platform: the deck covers the target hyperscaler setup. The swap points are the LLM provider (`src/worker/llm/provider.ts`) and the retriever (`src/worker/retrieval/hybrid.ts`), which is a standard LangChain retriever.
+Cloudflare hosts this prototype because it is quick and low-cost. It is not the proposed production platform. On a hyperscaler the same design maps to that provider's managed search, database and model services. The swap points are the LLM provider (`src/worker/llm/provider.ts`) and the retriever (`src/worker/retrieval/hybrid.ts`), which is a standard LangChain retriever.
 
 ## API
 
@@ -106,6 +106,26 @@ Cloudflare hosts this prototype because it is quick and low-cost. It is not the 
 | `POST /api/feedback` | A thumbs up or down for an answer or a workflow draft, stored against its trace |
 | `GET /api/telemetry` | Totals, prompt versions, workflow outcomes and the latest redacted events, for the statistics window |
 | `POST /api/cases`, `/api/cases/:id/step`, `/api/cases/:id/decision` | The workflow: start, run one step, approve or reject |
+
+## Run it yourself
+
+You need Node.js, pnpm, [uv](https://docs.astral.sh/uv/) (it reads the PDFs), a Cloudflare account with Workers, D1, Vectorize and Workers AI, and an Anthropic API key. The key is billed as API credit. A claude.ai or Claude Code subscription cannot be used.
+
+1. `pnpm install`
+2. Create the resources, then put the new D1 `database_id` into `wrangler.jsonc`. The Vectorize index must exist, and have the `visibility` filter set up, before anything is indexed:
+   ```
+   wrangler d1 create sales-service-copilot
+   wrangler vectorize create sales-service-copilot --dimensions=1024 --metric=cosine
+   wrangler vectorize create-metadata-index sales-service-copilot --propertyName=visibility --type=string
+   wrangler d1 migrations apply sales-service-copilot --remote
+   ```
+   The `bge-m3` embeddings have 1024 dimensions.
+3. `cp .dev.vars.example .dev.vars` and fill in `ANTHROPIC_API_KEY` and `TELEMETRY_SALT`.
+4. Build the documents: `pnpm corpus:fetch`, then `pnpm corpus:build`.
+5. Start the app with `pnpm dev`. In a second terminal, run `pnpm corpus:ingest` to index the documents. Then open http://127.0.0.1:8787.
+6. To deploy, remove or change the `routes` entry in `wrangler.jsonc` (it is the author's domain), set the secrets with `wrangler secret put ANTHROPIC_API_KEY` and `wrangler secret put TELEMETRY_SALT`, and run `pnpm ship`.
+
+`AUTH_MODE=dev` has no login. Everyone is one anonymous user, so the daily caps are the only protection: `DAILY_REQUEST_CAP` (600 model calls a day in total) and `USER_DAILY_CAP` (100), both in `wrangler.jsonc`. Set `AUTH_MODE=access` with `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` to require a Cloudflare Access login, and set a spend limit in the Anthropic console either way.
 
 ## Using your own data
 

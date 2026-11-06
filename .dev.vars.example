@@ -1,0 +1,19 @@
+# Copy this file to .dev.vars for local runs. Never commit .dev.vars.
+# For a deployed Worker, set the secrets with `wrangler secret put <NAME>` instead.
+
+# An Anthropic API key from console.anthropic.com. A claude.ai or Claude Code subscription does not work here.
+ANTHROPIC_API_KEY=
+
+# Any long random string. It salts the hash that stands in for a user in the logs (openssl rand -hex 32).
+TELEMETRY_SALT=
+
+# "dev" skips login, so everyone is one anonymous user and the caps below are the only protection.
+# "access" verifies a Cloudflare Access login and also needs ACCESS_TEAM_DOMAIN and ACCESS_AUD.
+AUTH_MODE=dev
+
+# Turns on the /internal/ingest route that `pnpm corpus:ingest` uses. Local only, never in production.
+ALLOW_INGEST=true
+
+# Daily limits on model calls. The deployed values are in wrangler.jsonc.
+DAILY_REQUEST_CAP=600
+USER_DAILY_CAP=100
