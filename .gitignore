@@ -24,3 +24,7 @@ corpus/build/
 
 # Temporary demo Worker config
 wrangler.temp.jsonc
+
+# The slide deck is edited by hand and never committed
+deck/
+*.pptx
