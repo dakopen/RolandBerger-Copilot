@@ -30,7 +30,7 @@
     "@langchain/langgraph": "^1.7.0",
     "@langchain/langgraph-checkpoint": "^1.2.2",
     "@langchain/openai": "^1.8.0",
-    "hono": "^4.13.16",
+    "hono": "^4.13.26",
     "jose": "^6.2.15",
     "lucide-react": "^1.69.0",
     "react": "^19.3.1",
